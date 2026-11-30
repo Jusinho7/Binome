@@ -5,12 +5,7 @@ def sliding_window_maximum(nums: list[int], k: int) -> list[int]:
     result = []
 
     for i in range(len(nums) - k + 1):
-        maximum = nums[i]
-
-        for j in range(i + 1, i + k):
-            if nums[j] > maximum:
-                maximum = nums[j]
-
+        maximum = max(nums[i:i + k])
         result.append(maximum)
 
     return result
