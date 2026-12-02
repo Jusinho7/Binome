@@ -3,15 +3,7 @@ def array_rotation_detector(arr1: list, arr2: list) -> bool:
         return False
     if not arr1:
         return True
-
-    doubled = arr1 + arr1
-    n = len(arr1)
-
-    for i in range(n):
-        if doubled[i:i + n] == arr2:
-            return True
-    return False
-
+    return any(arr1[i:] + arr1[:i] == arr2 for i in range(len(arr1)))
 
 def main() -> None:
     print(array_rotation_detector([1, 2, 3, 4, 5], [4, 5, 1, 2, 3]))
