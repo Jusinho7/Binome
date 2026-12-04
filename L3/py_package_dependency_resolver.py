@@ -1,27 +1,13 @@
 def package_dependency_resolver(packages: dict[str, list[str]]) -> list[str]:
-    deps = {p: set(d for d in ds if d in packages) for p, ds in packages.items()}
-
-    dependents = {p: [] for p in packages}
-    for p, ds in deps.items():
-        for d in ds:
-            dependents[d].append(p)
-
-    indegree = {p: len(ds) for p, ds in deps.items()}
-
+    deps = {p: {d for d in ds if d in packages} for p, ds in packages.items()}
     result = []
-    current = sorted(p for p in packages if indegree[p] == 0)
-
-    while current:
-        result.extend(current)
-        next_level = []
-        for p in current:
-            for q in dependents[p]:
-                indegree[q] -= 1
-                if indegree[q] == 0:
-                    next_level.append(q)
-        current = sorted(next_level)
-
-    return result if len(result) == len(packages) else []
+    while deps:
+        ready = sorted(p for p, ds in deps.items() if not ds)
+        if not ready:
+            return []
+        result += ready
+        deps = {p: ds - set(ready) for p, ds in deps.items() if p not in ready}
+    return result
 
 
 def main() -> None:
