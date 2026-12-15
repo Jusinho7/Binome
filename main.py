@@ -1,7 +1,9 @@
 import sys
-from srcs import ConfigParser
+from srcs import ConfigParser, Display
+from mazegenerator import MazeGenerator
 
-def main():
+
+def main() -> None:
     if len(sys.argv) != 2:
         print("usage: python3 main.py confing.json")
         sys.exit(1)
@@ -12,7 +14,12 @@ def main():
     except ValueError as e:
         print(e)
 
+    try:
+        gen = MazeGenerator(size=(21, 15), perfect=True, seed=42)
+        Display(gen, cell_size=64).run()
+    except (ValueError, KeyboardInterrupt) as e:
+        print(e)
+
 
 if __name__ == "__main__":
-
     main()

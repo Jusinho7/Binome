@@ -8,7 +8,7 @@ install:
 	uv sync
 
 run:
-	
+	python3 main.py config.json
 
 clean:
 	@rm -rf __pycache__ .mypy_cache .pytest_cache
