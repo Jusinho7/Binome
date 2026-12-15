@@ -5,7 +5,7 @@ from mazegenerator import MazeGenerator
 
 def main() -> None:
     if len(sys.argv) != 2:
-        print("usage: python3 main.py confing.json")
+        print("usage: python3 pac-man.py confing.json")
         sys.exit(1)
     try:
         config = ConfigParser().parse(sys.argv[1])
