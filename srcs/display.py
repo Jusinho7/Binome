@@ -7,9 +7,6 @@ class Display:
     BG = (15, 15, 25)
     WALL = (50, 80, 255)
     FORTY_TWO = (30, 40, 110)
-    PATH = (255, 220, 60)
-    ENTRY = (60, 200, 90)
-    EXIT = (220, 60, 60)
 
     def __init__(self, gen: MazeGenerator, cell_size: int = 32,
                  margin: int = 20) -> None:
@@ -27,19 +24,6 @@ class Display:
         pygame.display.set_caption("Pac-Man")
         self.clock = pygame.time.Clock()
 
-    def path_cells(self) -> set[tuple[int, int]]:
-        cells: set[tuple[int, int]] = set()
-        if not self.gen.shortest_path:
-            return cells
-        x, y = self.gen.maze_entry
-        cells.add((x, y))
-        deltas = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
-        for letter in self.gen.shortest_path:
-            dx, dy = deltas[letter]
-            x, y = x + dx, y + dy
-            cells.add((x, y))
-        return cells
-
     def _rect(self, x: int, y: int) -> pygame.Rect:
         return pygame.Rect(self.margin + x * self.cell,
                            self.margin + y * self.cell,
@@ -48,10 +32,6 @@ class Display:
     def draw(self) -> None:
         self.screen.fill(self.BG)
         maze = self.gen.maze
-        path: set[tuple[int, int]] = (
-            self.path_cells() if self.show_path else set()
-        )
-        entry, exit_ = self.gen.maze_entry, self.gen.maze_exit
 
         # Fonds des cellules
         for y in range(self.height):
@@ -59,14 +39,6 @@ class Display:
                 rect = self._rect(x, y)
                 if maze[y][x] == 15:
                     pygame.draw.rect(self.screen, self.FORTY_TWO, rect)
-                elif (x, y) == entry:
-                    pygame.draw.rect(self.screen, self.ENTRY, rect)
-                elif (x, y) == exit_:
-                    pygame.draw.rect(self.screen, self.EXIT, rect)
-                elif (x, y) in path:
-                    pygame.draw.rect(self.screen, self.PATH,
-                                     rect.inflate(-self.cell // 2,
-                                                  -self.cell // 2))
 
         # Murs
         for y in range(self.height):
