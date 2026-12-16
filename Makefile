@@ -1,14 +1,16 @@
-VENV        := venv
-PYTHON      := $(VENV)/bin/python3
-PIP         := $(VENV)/bin/python3 -m pip
-FLAKE8      := $(VENV)/bin/flake8
-MYPY        := $(VENV)/bin/mypy
+NAME    := pac-man.py
+CONFIG  := config.json
+
+.PHONY: install run debug clean lint lint-strict
 
 install:
 	uv sync
 
 run:
-	python3 main.py config.json
+	uv run python3 $(NAME) $(CONFIG)
+
+debug:
+	uv run python3 -m pdb $(NAME) $(CONFIG)
 
 clean:
 	@rm -rf __pycache__ .mypy_cache .pytest_cache
