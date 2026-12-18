@@ -1,6 +1,8 @@
 import sys
-from srcs import ConfigParser, Display
 from mazegenerator import MazeGenerator
+
+from ..models import ConfigParser
+from ..views import Display
 
 
 class Motor:

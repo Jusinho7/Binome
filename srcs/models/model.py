@@ -9,7 +9,7 @@ class ConfigFile(BaseModel):
     model_config = ConfigDict(strict=True, validate_assignment=True)
 
     highscore_filename: str = Field(default="highscores.json", min_length=1)
-    level: list[int] = Field(default_factory=list)
+    level: list[int] = Field(default_factory=list[int])
     width: int = Field(default=15, ge=1)
     height: int = Field(default=15, ge=1)
     lives: int = Field(default=3, ge=1)

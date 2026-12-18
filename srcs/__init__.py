@@ -1,6 +1,5 @@
-from .model import ConfigFile
-from .parser import ConfigParser
-from .display import Display
-from .motor import Motor
+from .models import ConfigFile, ConfigParser
+from .views import Display
+from .controllers import Motor
 
 __all__ = ['ConfigFile', 'ConfigParser', 'Display', 'Motor']
