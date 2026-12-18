@@ -20,7 +20,7 @@ class Home:
         self.clock = pygame.time.Clock()
         self.title_font = pygame.font.Font(None, 96)
         self.font = pygame.font.Font(None, 48)
-        self.options = ["Play", "About", "Quit"]
+        self.options = ["Play", "Leaverborad", "Quit"]
         self.index = 0
 
     def _draw_text(self, text: str, font: pygame.font.Font,
