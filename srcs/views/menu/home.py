@@ -1,8 +1,9 @@
-from pathlib import Path
-
 import pygame
 
 from ..base import BaseView
+from ..localization import render_text, translate
+from ..son import son
+from .scores import load_scores
 
 
 class Home(BaseView):
@@ -12,60 +13,26 @@ class Home(BaseView):
         self,
         size: tuple[int, int] = (800, 600),
         screen: pygame.Surface | None = None,
+        highscore_filename: str = "highscores.json",
     ) -> None:
         super().__init__(size=size, screen=screen)
-        self.background = self._load_background()
-        self.background_overlay = pygame.Surface(
-            self.screen.get_size(),
-            pygame.SRCALPHA,
-        )
-        self.background_overlay.fill((0, 0, 0, 110))
+        self.background = self._load_background("menu_background.png")
+        self.background_overlay = self._background_overlay(110)
         height = self.screen.get_height()
-        self.title_font = pygame.font.Font(
-            None,
-            min(100, max(48, int(height * 0.14))),
-        )
-        self.font = pygame.font.Font(
-            None,
-            min(30, max(16, int(height * 0.045))),
-        )
-        self.subtitle_font = pygame.font.Font(
-            None,
-            min(20, max(12, int(height * 0.028))),
-        )
+        subtitle_size = min(14, max(12, int(height * 0.028)))
+        self.title_font = self._font(min(100, max(48, int(height * 0.14))))
+        self.font = self._font(min(30, max(16, int(height * 0.045))))
+        self.subtitle_font = self._font(subtitle_size)
+        self.score_font = self._font(subtitle_size)
         self.options = ["Play", "Leaderboard", "Setting", "Quit"]
-        self.subtitles = (
-            "START THE GAME",
-            "HIGH SCORES",
-            "SOUND & BACKGROUND",
-            "EXIT TO DESKTOP",
+        self.option_keys = (
+            "play",
+            "leaderboard",
+            "settings",
+            "quit",
         )
+        self.top_scores = load_scores(highscore_filename, limit=4)
         self.index = 0
-
-    def _load_background(self) -> pygame.Surface:
-        asset_path = (
-            Path(__file__).resolve().parents[2]
-            / "assets"
-            / "menu_background.png"
-        )
-        image = pygame.image.load(str(asset_path)).convert()
-        screen_width, screen_height = self.screen.get_size()
-        scale = max(
-            screen_width / image.get_width(),
-            screen_height / image.get_height(),
-        )
-        scaled_size = (
-            round(image.get_width() * scale),
-            round(image.get_height() * scale),
-        )
-        scaled = pygame.transform.smoothscale(image, scaled_size)
-        crop = pygame.Rect(
-            (scaled_size[0] - screen_width) // 2,
-            (scaled_size[1] - screen_height) // 2,
-            screen_width,
-            screen_height,
-        )
-        return scaled.subsurface(crop).copy()
 
     def draw(self) -> None:
         self.screen.blit(self.background, (0, 0))
@@ -75,8 +42,8 @@ class Home(BaseView):
         title = self.title_font.render("PAC-MAN", True, self.TITLE)
         self.screen.blit(title, (margin, int(height * 0.12)))
 
-        for i, (option, subtitle, rect) in enumerate(
-            zip(self.options, self.subtitles, self._option_rects())
+        for i, (option, option_key, rect) in enumerate(
+            zip(self.options, self.option_keys, self._option_rects())
         ):
             selected = i == self.index
             if selected:
@@ -94,14 +61,31 @@ class Home(BaseView):
             accent = (255, 190, 110) if selected else self.TEXT
             self._draw_icon(option, (rect.left + 25, rect.centery), accent)
 
-            label = self.font.render(option.upper(), True, accent)
+            label = render_text(
+                self.font,
+                translate(f"menu.{option_key}").upper(),
+                accent,
+            )
             self.screen.blit(label, (rect.left + 48, rect.top + 8))
-            detail = self.subtitle_font.render(
-                subtitle,
-                True,
+            detail = render_text(
+                self.subtitle_font,
+                translate(f"menu.subtitle.{option_key}"),
                 (220, 205, 180) if selected else (190, 190, 195),
             )
-            self.screen.blit(detail, (rect.left + 48, rect.top + 32))
+            text_gap = 0
+            text_height = label.get_height() + detail.get_height() + text_gap
+            text_top = rect.centery - text_height // 2
+            label_rect = label.get_rect(
+                topleft=(rect.left + 48, text_top)
+            )
+            detail_rect = detail.get_rect(
+                topleft=(
+                    rect.left + 48,
+                    label_rect.bottom + text_gap,
+                )
+            )
+            self.screen.blit(label, label_rect)
+            self.screen.blit(detail, detail_rect)
 
             if selected:
                 pygame.draw.lines(
@@ -115,12 +99,110 @@ class Home(BaseView):
                     ),
                     2,
                 )
+        self._draw_top_scores()
         pygame.display.flip()
+
+    def _draw_top_scores(self) -> None:
+        width, height = self.screen.get_size()
+        margin = max(18, int(width * 0.08))
+        menu_right = margin + self._option_rects()[0].width
+        panel_left = max(int(width * 0.56), menu_right + 24)
+        panel_width = width - panel_left - margin
+        if panel_width < 1:
+            return
+
+        panel = pygame.Rect(
+            panel_left,
+            int(height * 0.25),
+            panel_width,
+            int(height * 0.5),
+        )
+        panel_surface = pygame.Surface(panel.size, pygame.SRCALPHA)
+        panel_surface.fill((8, 12, 24, 155))
+        self.screen.blit(panel_surface, panel.topleft)
+
+        heading_font = self._font(min(38, max(22, int(height * 0.055))))
+        heading = render_text(
+            heading_font,
+            translate("menu.top_scores"),
+            self.TITLE,
+        )
+        self.screen.blit(
+            heading,
+            heading.get_rect(
+                center=(panel.centerx, panel.top + int(height * 0.055))
+            ),
+        )
+
+        row_height = max(38, min(58, int(height * 0.065)))
+        rows_top = panel.top + int(height * 0.12)
+        for rank, (name, score) in enumerate(self.top_scores, 1):
+            color = self.RANK_COLORS[
+                min(rank - 1, len(self.RANK_COLORS) - 1)
+            ]
+            row = pygame.Rect(
+                panel.left + 12,
+                rows_top + (rank - 1) * (row_height + 8),
+                panel.width - 24,
+                row_height,
+            )
+            pygame.draw.rect(
+                self.screen,
+                color,
+                row,
+                width=1,
+                border_radius=8,
+            )
+            rank_label = self.score_font.render(
+                str(rank),
+                True,
+                color,
+            )
+            self.screen.blit(
+                rank_label,
+                rank_label.get_rect(
+                    center=(row.left + 22, row.centery)
+                ),
+            )
+
+            name_label = render_text(
+                self.score_font,
+                name.upper(),
+                self.TEXT,
+            )
+            self.screen.blit(
+                name_label,
+                name_label.get_rect(
+                    midleft=(row.left + 42, row.centery)
+                ),
+            )
+            score_label = self.score_font.render(
+                score,
+                True,
+                color,
+            )
+            self.screen.blit(
+                score_label,
+                score_label.get_rect(
+                    midright=(row.right - 10, row.centery)
+                ),
+            )
+
+        if not self.top_scores:
+            empty = render_text(
+                self.subtitle_font,
+                translate("common.no_scores"),
+                self.TEXT,
+            )
+            self.screen.blit(
+                empty,
+                empty.get_rect(center=(panel.centerx, panel.centery)),
+            )
 
     def _option_rects(self) -> list[pygame.Rect]:
         width, height = self.screen.get_size()
         margin = max(18, int(width * 0.08))
-        row_width = min(520, int(width * 0.82), width - 2 * margin)
+        row_width = min(520, int(width * 0.48), width - 2 * margin)
         row_height = max(48, min(76, int(height * 0.105)))
         gap = max(5, int(height * 0.018))
         start_y = int(height * 0.32)
@@ -192,19 +274,24 @@ class Home(BaseView):
                 if event.type == pygame.KEYDOWN:
                     if event.key in (pygame.K_UP, pygame.K_w):
                         self.index = (self.index - 1) % len(self.options)
+                        son.play_scroll()
                     elif event.key in (pygame.K_DOWN, pygame.K_s):
                         self.index = (self.index + 1) % len(self.options)
+                        son.play_scroll()
                     elif event.key == pygame.K_RETURN:
+                        son.play_choice()
                         choice = self.options[self.index].lower()
                         if choice == "quit":
                             self._stop()
                         return choice
             self.draw()
+            son.update()
             self.clock.tick(30)
         self._stop()
         return ""
 
     def _stop(self) -> None:
+        son.stop()
         pygame.quit()
 
 

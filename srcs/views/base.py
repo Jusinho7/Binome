@@ -1,10 +1,29 @@
+from pathlib import Path
+
 import pygame
+
+
+ORBITRON_FONT_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "assets"
+    / "Orbitron[wght].ttf"
+)
+
+
+def load_font(size: int) -> pygame.font.Font:
+    return pygame.font.Font(str(ORBITRON_FONT_PATH), size)
 
 
 class BaseView:
     BG = (15, 15, 25)
     TITLE = (255, 220, 60)
     TEXT = (200, 200, 220)
+    RANK_COLORS = (
+        (255, 190, 65),
+        (100, 185, 255),
+        (255, 130, 75),
+        (185, 125, 255),
+    )
 
     def __init__(
         self,
@@ -21,6 +40,39 @@ class BaseView:
         )
         pygame.display.set_caption(caption)
         self.clock = pygame.time.Clock()
+
+    def _font(self, size: int) -> pygame.font.Font:
+        return load_font(size)
+
+    def _load_background(self, filename: str) -> pygame.Surface:
+        asset_path = (
+            Path(__file__).resolve().parent.parent
+            / "assets"
+            / filename
+        )
+        image = pygame.image.load(str(asset_path)).convert()
+        screen_width, screen_height = self.screen.get_size()
+        scale = max(
+            screen_width / image.get_width(),
+            screen_height / image.get_height(),
+        )
+        scaled_size = (
+            round(image.get_width() * scale),
+            round(image.get_height() * scale),
+        )
+        scaled = pygame.transform.smoothscale(image, scaled_size)
+        crop = pygame.Rect(
+            (scaled_size[0] - screen_width) // 2,
+            (scaled_size[1] - screen_height) // 2,
+            screen_width,
+            screen_height,
+        )
+        return scaled.subsurface(crop).copy()
+
+    def _background_overlay(self, alpha: int) -> pygame.Surface:
+        overlay = pygame.Surface(self.screen.get_size(), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, alpha))
+        return overlay
 
     def _draw_text(
         self,

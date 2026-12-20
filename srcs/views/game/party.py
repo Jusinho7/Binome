@@ -1,11 +1,18 @@
 import pygame
 from mazegenerator import MazeGenerator
 
+from ..base import load_font
+from ..localization import render_text, translate
 from ..menu.about import Leaderboard
-from .setting import Setting
+from ..son import son
+from .setting_other import Setting
 
 
 class Party:
+    DISPLAY_DPI = 96
+    SIDE_PADDING_CM = 5
+    SIDE_PADDING_PX = round(SIDE_PADDING_CM * DISPLAY_DPI / 2.54)
+
     def __init__(self, gen: MazeGenerator, cell_size: int = 32,
                  margin: int = 20,
                  highscore_filename: str = "highscores.json") -> None:
@@ -20,14 +27,15 @@ class Party:
         self.width = len(gen.maze[0])
         self.height = len(gen.maze)
         self.screen = pygame.display.set_mode((
-            self.width * cell_size + 2 * margin,
+            self.width * cell_size + 2 * (margin + self.SIDE_PADDING_PX),
             self.height * cell_size + 2 * margin,
         ))
         pygame.display.set_caption("Pac-Man")
         self.clock = pygame.time.Clock()
 
     def _rect(self, x: int, y: int) -> pygame.Rect:
-        return pygame.Rect(self.margin + x * self.cell,
+        return pygame.Rect(
+                           self.margin + self.SIDE_PADDING_PX + x * self.cell,
                            self.margin + y * self.cell,
                            self.cell, self.cell)
 
@@ -72,11 +80,11 @@ class Party:
         screen_width, screen_height = self.screen.get_size()
         panel_width = min(screen_width, max(260, screen_width // 3))
         panel_rect = pygame.Rect(0, 0, panel_width, screen_height)
-        options = ("Resume", "Leaderboard", "Setting", "Quit")
+        option_keys = ("resume", "leaderboard", "settings", "quit")
         actions = ("resume", "leaderboard", "setting", "quit")
         button_height = 48
         button_gap = 20
-        buttons_height = len(options) * button_height + button_gap
+        buttons_height = len(option_keys) * button_height + button_gap
         buttons_top = (screen_height - buttons_height) // 2
         option_rects = [
             pygame.Rect(
@@ -85,10 +93,10 @@ class Party:
                 panel_width - 48,
                 button_height,
             )
-            for i in range(len(options))
+            for i in range(len(option_keys))
         ]
-        title_font = pygame.font.Font(None, 56)
-        font = pygame.font.Font(None, 40)
+        title_font = load_font(56)
+        font = load_font(40)
         selected = 0
         self.draw()
         scale = (max(1, screen_width // 12), max(1, screen_height // 12))
@@ -110,12 +118,16 @@ class Party:
                     return "quit"
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_UP:
-                        selected = (selected - 1) % len(options)
+                        selected = (selected - 1) % len(option_keys)
+                        son.play_scroll()
                     elif event.key == pygame.K_DOWN:
-                        selected = (selected + 1) % len(options)
+                        selected = (selected + 1) % len(option_keys)
+                        son.play_scroll()
                     elif event.key == pygame.K_RETURN:
+                        son.play_choice()
                         return actions[selected]
                     elif event.key == pygame.K_ESCAPE:
+                        son.play_choice()
                         return "resume"
                 elif event.type == pygame.MOUSEMOTION:
                     for i, option_rect in enumerate(option_rects):
@@ -125,6 +137,7 @@ class Party:
                     if event.button == 1:
                         for i, option_rect in enumerate(option_rects):
                             if option_rect.collidepoint(event.pos):
+                                son.play_choice()
                                 return actions[i]
 
             self.screen.blit(blurred, (0, 0))
@@ -136,13 +149,17 @@ class Party:
                 pygame.Rect(panel_width - 2, 0, 2, screen_height),
             )
 
-            title = title_font.render("PAUSE", True, (255, 220, 60))
+            title = render_text(
+                title_font,
+                translate("pause.title"),
+                (255, 220, 60),
+            )
             self.screen.blit(
                 title,
                 title.get_rect(center=(panel_width // 2, screen_height // 3)),
             )
-            for i, (option, option_rect) in enumerate(
-                zip(options, option_rects)
+            for i, (option_key, option_rect) in enumerate(
+                zip(option_keys, option_rects)
             ):
                 color = (50, 120, 255) if selected == i else (55, 55, 75)
                 pygame.draw.rect(
@@ -151,13 +168,18 @@ class Party:
                     option_rect,
                     border_radius=8,
                 )
-                label = font.render(option, True, (255, 255, 255))
+                label = render_text(
+                    font,
+                    translate(f"pause.{option_key}"),
+                    (255, 255, 255),
+                )
                 self.screen.blit(
                     label,
                     label.get_rect(center=option_rect.center),
                 )
 
             pygame.display.flip()
+            son.update()
             self.clock.tick(30)
 
     def _pause(self) -> str:
@@ -181,6 +203,7 @@ class Party:
                     return "quit"
                 self.sound_enabled, self.background_index = settings
             else:
+                son.stop()
                 return action
 
     def run(self) -> str:

@@ -1,13 +1,64 @@
+from dataclasses import dataclass
+from typing import NamedTuple, TYPE_CHECKING
+
 import pygame
 
-from ..base import BaseView
+if TYPE_CHECKING:
+    from .setting_other import Setting
+
+from ..localization import translate
+from ..son import son
+from .setting_widgets import (
+    draw_theme_swatch,
+    draw_toggle,
+)
 
 
-class Setting(BaseView):
-    TEXT = (220, 220, 235)
-    MUTED = (140, 140, 160)
-    SELECTED = (50, 100, 220)
+@dataclass
+class GeneralPreferences:
+    """Persistent options shown in the General settings panel."""
 
+    ghost_difficulty: int = 1
+    show_fps: bool = True
+    autosave: bool = True
+
+    def reset(self) -> None:
+        self.ghost_difficulty = 1
+        self.show_fps = True
+        self.autosave = True
+
+
+preferences = GeneralPreferences()
+
+
+class Layout(NamedTuple):
+    categories: list[pygame.Rect]
+    panel: pygame.Rect
+    rows: list[pygame.Rect]
+
+
+class RowLayout(NamedTuple):
+    text_limit: int
+    value: pygame.Surface
+    value_rect: pygame.Rect
+    toggle: pygame.Rect | None
+    swatch: pygame.Rect | None
+    chevron_size: int
+    left_chevron: tuple[int, int] | None
+    right_chevron: tuple[int, int] | None
+    left_hit: pygame.Rect | None
+    right_hit: pygame.Rect | None
+
+
+class SettingGeneralMixin:
+    """General-tab behavior kept separate from the settings screen shell."""
+
+    TEXT: tuple[int, int, int]
+    MUTED: tuple[int, int, int]
+    GOLD: tuple[int, int, int]
+    ORANGE: tuple[int, int, int]
+    WHITE: tuple[int, int, int]
+    SOFT_ORANGE: tuple[int, int, int]
     BACKGROUND_PRESETS: tuple[
         tuple[
             str,
@@ -16,151 +67,236 @@ class Setting(BaseView):
             tuple[int, int, int],
         ],
         ...,
-    ] = (
-        ("Midnight", (15, 15, 25), (50, 80, 255), (30, 40, 110)),
-        ("Ocean", (8, 26, 45), (45, 160, 220), (20, 65, 105)),
-        ("Forest", (12, 32, 24), (90, 190, 115), (35, 90, 55)),
-        ("Sunset", (38, 20, 30), (245, 120, 70), (115, 45, 65)),
-    )
+    ]
+    DIFFICULTY_KEYS: tuple[str, ...]
+    GENERAL_ROW_COUNT: int
 
-    def __init__(
+    screen: pygame.Surface
+    preferences: GeneralPreferences
+    background_index: int
+    row_index: int
+
+    def _px(self, base: int, minimum: int = 8) -> int:
+        del base, minimum
+        raise NotImplementedError
+
+    def _text(
         self,
-        size: tuple[int, int] = (800, 600),
-        screen: pygame.Surface | None = None,
-        sreen: pygame.Surface | None = None,
-        sound_enabled: bool = True,
-        background_index: int = 0,
-    ) -> None:
-        super().__init__(
-            size=size,
-            screen=screen,
-            sreen=sreen,
-            caption="Pac-Man - Settings",
-        )
-        self.title_font = pygame.font.Font(None, 64)
-        self.font = pygame.font.Font(None, 36)
-        self.small_font = pygame.font.Font(None, 28)
-        self.sound_enabled = sound_enabled
-        self.background_index = background_index % len(
-            self.BACKGROUND_PRESETS
-        )
-        self.options = ("sound", "background", "future", "back")
-        self.selected = 0
+        text: str,
+        size: int,
+        color: tuple[int, int, int],
+        bold: bool = False,
+        max_width: int = 0,
+        min_size: int = 8,
+    ) -> pygame.Surface:
+        del text, size, color, bold, max_width, min_size
+        raise NotImplementedError
 
-    def _adjust(self, direction: int = 1) -> None:
-        if self.selected == 0:
-            self.sound_enabled = not self.sound_enabled
-        elif self.selected == 1:
+    def _on_off(self, enabled: bool) -> str:
+        del enabled
+        raise NotImplementedError
+
+    def _theme_name(self) -> str:
+        raise NotImplementedError
+
+    def _draw_row_text(
+        self,
+        row: pygame.Rect,
+        title: str,
+        hint: str,
+        limit: int,
+    ) -> None:
+        del row, title, hint, limit
+        raise NotImplementedError
+
+    def _draw_row_separator(self, row: pygame.Rect) -> None:
+        del row
+        raise NotImplementedError
+
+    def _confirm(self) -> None:
+        raise NotImplementedError
+
+    def _row_content(
+        self,
+        index: int,
+    ) -> tuple[str, str, str, bool | None]:
+        general = self.preferences
+        if index == 0:
+            return (
+                translate("settings.game_theme"),
+                translate("settings.theme_hint"),
+                self._theme_name(),
+                None,
+            )
+        if index == 1:
+            return (
+                translate("settings.ghost_difficulty"),
+                translate("settings.ghost_difficulty_hint"),
+                translate(self.DIFFICULTY_KEYS[general.ghost_difficulty]),
+                None,
+            )
+        if index == 2:
+            return (
+                translate("settings.show_fps"),
+                translate("settings.show_fps_hint"),
+                self._on_off(general.show_fps),
+                general.show_fps,
+            )
+        return (
+            translate("settings.autosave"),
+            translate("settings.autosave_hint"),
+            self._on_off(general.autosave),
+            general.autosave,
+        )
+
+    def _row_layout(self, row: pygame.Rect, index: int) -> RowLayout:
+        _, _, value_text, toggle_state = self._row_content(index)
+        center_y = row.centery
+        padding = 18
+        size = self._px(21, 13)
+
+        if toggle_state is not None:
+            value = self._text(
+                value_text,
+                size,
+                self.ORANGE if toggle_state else self.MUTED,
+                bold=True,
+            )
+            toggle_height = max(18, int(row.height * 0.42))
+            toggle = pygame.Rect(0, 0, int(toggle_height * 1.8), toggle_height)
+            toggle.midright = (row.right - padding, center_y)
+            value_rect = value.get_rect(midright=(toggle.left - 12, center_y))
+            hit = value_rect.union(toggle).inflate(10, 10)
+            return RowLayout(
+                value_rect.left - row.left - 40,
+                value,
+                value_rect,
+                toggle,
+                None,
+                0,
+                None,
+                None,
+                None,
+                hit,
+            )
+
+        value = self._text(value_text, size, self.TEXT, bold=True)
+        right_edge = row.right - padding - 4
+        swatch: pygame.Rect | None = None
+        if index == 0:
+            side = int(row.height * 0.56)
+            swatch = pygame.Rect(0, 0, side, side)
+            swatch.midright = (right_edge, center_y)
+            right_edge = swatch.left - 20
+        chevron = max(5, int(row.height * 0.11))
+        right_center = (right_edge - chevron, center_y)
+        value_rect = value.get_rect(
+            midright=(right_center[0] - chevron - 14, center_y)
+        )
+        left_center = (value_rect.left - 14 - chevron, center_y)
+        hit_size = (2 * chevron + 18, row.height - 8)
+        left_hit = pygame.Rect(0, 0, *hit_size)
+        left_hit.center = left_center
+        right_hit = pygame.Rect(0, 0, *hit_size)
+        right_hit.midright = (right_center[0] + chevron + 9, center_y)
+        right_hit = right_hit.union(value_rect.inflate(8, 8))
+        return RowLayout(
+            left_center[0] - chevron - row.left - 30,
+            value,
+            value_rect,
+            None,
+            swatch,
+            chevron,
+            left_center,
+            right_center,
+            left_hit,
+            right_hit,
+        )
+
+    def _draw_general(self, layout: Layout) -> None:
+        for index, row in enumerate(layout.rows):
+            selected = index == self.row_index
+            if selected:
+                highlight = pygame.Surface(row.size, pygame.SRCALPHA)
+                highlight.fill((*self.ORANGE, 26))
+                self.screen.blit(highlight, row.topleft)
+                pygame.draw.line(
+                    self.screen,
+                    self.ORANGE,
+                    row.topleft,
+                    (row.left, row.bottom),
+                    3,
+                )
+            title, hint, _, toggle_state = self._row_content(index)
+            controls = self._row_layout(row, index)
+            self._draw_row_text(row, title, hint, controls.text_limit)
+            if controls.toggle is not None:
+                self.screen.blit(controls.value, controls.value_rect)
+                draw_toggle(
+                    self.screen,
+                    controls.toggle,
+                    bool(toggle_state),
+                    self.ORANGE,
+                )
+            else:
+                self.screen.blit(controls.value, controls.value_rect)
+                if controls.swatch is not None:
+                    _, background, wall, _ = self.BACKGROUND_PRESETS[
+                        self.background_index
+                    ]
+                    draw_theme_swatch(
+                        self.screen,
+                        controls.swatch,
+                        background,
+                        wall,
+                        self.ORANGE,
+                    )
+            self._draw_row_separator(row)
+
+    def _adjust_row(self, index: int, direction: int) -> None:
+        general = self.preferences
+        if index == 0:
             self.background_index = (
                 self.background_index + direction
             ) % len(self.BACKGROUND_PRESETS)
+        elif index == 1:
+            general.ghost_difficulty = (
+                general.ghost_difficulty + direction
+            ) % len(self.DIFFICULTY_KEYS)
+        elif index == 2:
+            general.show_fps = not general.show_fps
+        else:
+            general.autosave = not general.autosave
+        son.play_choice()
 
-    def _option_label(self, option: str) -> str:
-        if option == "sound":
-            value = "On" if self.sound_enabled else "Off"
-            return f"Sound: {value}"
-        if option == "background":
-            name = self.BACKGROUND_PRESETS[self.background_index][0]
-            return f"Background: {name}"
-        if option == "future":
-            return "More settings coming soon"
-        return "Back"
+    def _general_key(self, key: int) -> None:
+        if key == pygame.K_UP:
+            self.row_index = (self.row_index - 1) % self.GENERAL_ROW_COUNT
+            son.play_scroll()
+        elif key == pygame.K_DOWN:
+            self.row_index = (self.row_index + 1) % self.GENERAL_ROW_COUNT
+            son.play_scroll()
+        elif key == pygame.K_LEFT:
+            self._adjust_row(self.row_index, -1)
+        elif key == pygame.K_RIGHT:
+            self._adjust_row(self.row_index, 1)
+        elif key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            self._confirm()
 
-    def _layout(self) -> tuple[pygame.Rect, list[pygame.Rect]]:
-        width, height = self.screen.get_size()
-        card_width = min(width, max(240, width - 48), 720)
-        card_height = min(height, max(400, height - 48), 520)
-        card = pygame.Rect(
-            (width - card_width) // 2,
-            (height - card_height) // 2,
-            card_width,
-            card_height,
-        )
-        rows = [
-            pygame.Rect(
-                card.left + 28,
-                card.top + 125 + index * 74,
-                card.width - 56,
-                58,
-            )
-            for index in range(len(self.options))
-        ]
-        return card, rows
 
-    def draw(self) -> None:
-        self.screen.fill(self.BG)
-        width = self.screen.get_width()
-        card, rows = self._layout()
-        pygame.draw.rect(self.screen, (28, 30, 46), card, border_radius=16)
-        pygame.draw.rect(
-            self.screen,
-            (90, 100, 140),
-            card,
-            width=2,
-            border_radius=16,
-        )
-        title = self.title_font.render("SETTINGS", True, self.TITLE)
-        self.screen.blit(
-            title,
-            title.get_rect(center=(width // 2, card.top + 65)),
-        )
+__all__ = [
+    "GeneralPreferences",
+    "Layout",
+    "RowLayout",
+    "Setting",
+    "SettingGeneralMixin",
+    "preferences",
+]
 
-        for index, (option, row) in enumerate(zip(self.options, rows)):
-            color = (
-                self.SELECTED
-                if index == self.selected
-                else (45, 47, 65)
-            )
-            if option == "future":
-                color = (38, 40, 54)
-            pygame.draw.rect(self.screen, color, row, border_radius=8)
-            font = self.small_font if option == "future" else self.font
-            text_color = self.MUTED if option == "future" else self.TEXT
-            label = font.render(self._option_label(option), True, text_color)
-            self.screen.blit(
-                label,
-                label.get_rect(center=row.center),
-            )
 
-        pygame.display.flip()
+def __getattr__(name: str):
+    if name == "Setting":
+        from .setting_other import Setting
 
-    def run(self) -> tuple[bool, int] | None:
-        row_count = len(self.options)
-        while True:
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    return None
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        return self.sound_enabled, self.background_index
-                    if event.key == pygame.K_UP:
-                        self.selected = (self.selected - 1) % row_count
-                    elif event.key == pygame.K_DOWN:
-                        self.selected = (self.selected + 1) % row_count
-                    elif event.key == pygame.K_LEFT:
-                        self._adjust(-1)
-                    elif event.key in (pygame.K_RIGHT, pygame.K_RETURN):
-                        if self.selected == 3:
-                            return self.sound_enabled, self.background_index
-                        self._adjust()
-                elif event.type == pygame.MOUSEMOTION:
-                    _, rows = self._layout()
-                    for index, row in enumerate(rows):
-                        if row.collidepoint(event.pos):
-                            self.selected = index
-                elif event.type == pygame.MOUSEBUTTONDOWN:
-                    if event.button == 1:
-                        _, rows = self._layout()
-                        for index, row in enumerate(rows):
-                            if row.collidepoint(event.pos):
-                                self.selected = index
-                                if self.selected == 3:
-                                    return (
-                                        self.sound_enabled,
-                                        self.background_index,
-                                    )
-                                self._adjust()
-                                break
-
-            self.draw()
-            self.clock.tick(30)
+        return Setting
+    raise AttributeError(name)
