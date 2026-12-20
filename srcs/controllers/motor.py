@@ -20,7 +20,11 @@ class Motor:
 
         try:
             gen = MazeGenerator(size=(21, 15), perfect=True, seed=42)
-            Display(gen, cell_size=64).run()
+            Display(
+                gen,
+                cell_size=64,
+                highscore_filename=config.highscore_filename,
+            ).run()
         except ValueError as e:
             print(f"Error: {e}")
             sys.exit(1)

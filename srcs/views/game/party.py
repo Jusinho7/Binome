@@ -1,19 +1,21 @@
 import pygame
 from mazegenerator import MazeGenerator
 
+from ..menu.about import Leaderboard
+from .setting import Setting
+
 
 class Party:
-
-    BG = (15, 15, 25)
-    WALL = (50, 80, 255)
-    FORTY_TWO = (30, 40, 110)
-
     def __init__(self, gen: MazeGenerator, cell_size: int = 32,
-                 margin: int = 20) -> None:
+                 margin: int = 20,
+                 highscore_filename: str = "highscores.json") -> None:
         pygame.init()
         self.gen = gen
         self.cell = cell_size
         self.margin = margin
+        self.highscore_filename = highscore_filename
+        self.sound_enabled = True
+        self.background_index = 0
         self.show_path = False
         self.width = len(gen.maze[0])
         self.height = len(gen.maze)
@@ -33,7 +35,10 @@ class Party:
         return self.screen.get_size()
 
     def draw(self) -> None:
-        self.screen.fill(self.BG)
+        _, background, wall, forty_two = (
+            Setting.BACKGROUND_PRESETS[self.background_index]
+        )
+        self.screen.fill(background)
         maze = self.gen.maze
 
         # Fonds des cellules
@@ -41,7 +46,7 @@ class Party:
             for x in range(self.width):
                 rect = self._rect(x, y)
                 if maze[y][x] == 15:
-                    pygame.draw.rect(self.screen, self.FORTY_TWO, rect)
+                    pygame.draw.rect(self.screen, forty_two, rect)
 
         # Murs
         for y in range(self.height):
@@ -49,21 +54,136 @@ class Party:
                 r = self._rect(x, y)
                 c = maze[y][x]
                 if c & 1:
-                    pygame.draw.line(self.screen, self.WALL,
+                    pygame.draw.line(self.screen, wall,
                                      r.topleft, r.topright, 3)
                 if c & 2:
-                    pygame.draw.line(self.screen, self.WALL,
+                    pygame.draw.line(self.screen, wall,
                                      r.topright, r.bottomright, 3)
                 if c & 4:
-                    pygame.draw.line(self.screen, self.WALL,
+                    pygame.draw.line(self.screen, wall,
                                      r.bottomleft, r.bottomright, 3)
                 if c & 8:
-                    pygame.draw.line(self.screen, self.WALL,
+                    pygame.draw.line(self.screen, wall,
                                      r.topleft, r.bottomleft, 3)
 
         pygame.display.flip()
 
-    def run(self) -> None:
+    def pause_menu(self) -> str:
+        screen_width, screen_height = self.screen.get_size()
+        panel_width = min(screen_width, max(260, screen_width // 3))
+        panel_rect = pygame.Rect(0, 0, panel_width, screen_height)
+        options = ("Resume", "Leaderboard", "Setting", "Quit")
+        actions = ("resume", "leaderboard", "setting", "quit")
+        button_height = 48
+        button_gap = 20
+        buttons_height = len(options) * button_height + button_gap
+        buttons_top = (screen_height - buttons_height) // 2
+        option_rects = [
+            pygame.Rect(
+                24,
+                buttons_top + i * (button_height + button_gap),
+                panel_width - 48,
+                button_height,
+            )
+            for i in range(len(options))
+        ]
+        title_font = pygame.font.Font(None, 56)
+        font = pygame.font.Font(None, 40)
+        selected = 0
+        self.draw()
+        scale = (max(1, screen_width // 12), max(1, screen_height // 12))
+        blurred = pygame.transform.smoothscale(
+            pygame.transform.smoothscale(self.screen, scale),
+            (screen_width, screen_height),
+        )
+        tint = pygame.Surface(self.screen.get_size(), pygame.SRCALPHA)
+        tint.fill((65, 75, 110, 35))
+        panel = pygame.Surface(
+            (panel_width, screen_height),
+            pygame.SRCALPHA,
+        )
+        panel.fill((20, 24, 42, 225))
+
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return "quit"
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_UP:
+                        selected = (selected - 1) % len(options)
+                    elif event.key == pygame.K_DOWN:
+                        selected = (selected + 1) % len(options)
+                    elif event.key == pygame.K_RETURN:
+                        return actions[selected]
+                    elif event.key == pygame.K_ESCAPE:
+                        return "resume"
+                elif event.type == pygame.MOUSEMOTION:
+                    for i, option_rect in enumerate(option_rects):
+                        if option_rect.collidepoint(event.pos):
+                            selected = i
+                elif event.type == pygame.MOUSEBUTTONDOWN:
+                    if event.button == 1:
+                        for i, option_rect in enumerate(option_rects):
+                            if option_rect.collidepoint(event.pos):
+                                return actions[i]
+
+            self.screen.blit(blurred, (0, 0))
+            self.screen.blit(tint, (0, 0))
+            self.screen.blit(panel, panel_rect.topleft)
+            pygame.draw.rect(
+                self.screen,
+                0,
+                pygame.Rect(panel_width - 2, 0, 2, screen_height),
+            )
+
+            title = title_font.render("PAUSE", True, (255, 220, 60))
+            self.screen.blit(
+                title,
+                title.get_rect(center=(panel_width // 2, screen_height // 3)),
+            )
+            for i, (option, option_rect) in enumerate(
+                zip(options, option_rects)
+            ):
+                color = (50, 120, 255) if selected == i else (55, 55, 75)
+                pygame.draw.rect(
+                    self.screen,
+                    color,
+                    option_rect,
+                    border_radius=8,
+                )
+                label = font.render(option, True, (255, 255, 255))
+                self.screen.blit(
+                    label,
+                    label.get_rect(center=option_rect.center),
+                )
+
+            pygame.display.flip()
+            self.clock.tick(30)
+
+    def _pause(self) -> str:
+        while True:
+            action = self.pause_menu()
+            if action == "leaderboard":
+                Leaderboard(
+                    size=self.get_size(),
+                    screen=self.screen,
+                    filename=self.highscore_filename,
+                ).run()
+            elif action == "setting":
+                settings = Setting(
+                    size=self.get_size(),
+                    screen=self.screen,
+                    sound_enabled=self.sound_enabled,
+                    background_index=self.background_index,
+                ).run()
+                pygame.display.set_caption("Pac-Man")
+                if settings is None:
+                    return "quit"
+                self.sound_enabled, self.background_index = settings
+            else:
+                return action
+
+    def run(self) -> str:
         running = True
         while running:
             for event in pygame.event.get():
@@ -71,11 +191,12 @@ class Party:
                     running = False
                 elif event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
-                        running = False
+                        if self._pause() == "quit":
+                            running = False
                     elif event.key == pygame.K_p:
                         self.show_path = not self.show_path
                     elif event.key == pygame.K_r:
                         self.gen.generate()
             self.draw()
             self.clock.tick(30)
-        pygame.quit()
+        return "menu"

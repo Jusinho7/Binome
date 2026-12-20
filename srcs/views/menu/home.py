@@ -1,10 +1,9 @@
 import pygame
 
+from ..base import BaseView
 
-class Home:
-    BG = (15, 15, 25)
-    TITLE = (255, 220, 60)
-    TEXT = (200, 200, 220)
+
+class Home(BaseView):
     SELECTED = (50, 80, 255)
 
     def __init__(
@@ -12,22 +11,11 @@ class Home:
         size: tuple[int, int] = (800, 600),
         screen: pygame.Surface | None = None,
     ) -> None:
-        pygame.init()
-        self.screen = (
-            screen if screen is not None else pygame.display.set_mode(size)
-        )
-        pygame.display.set_caption("Pac-Man")
-        self.clock = pygame.time.Clock()
+        super().__init__(size=size, screen=screen)
         self.title_font = pygame.font.Font(None, 96)
         self.font = pygame.font.Font(None, 48)
-        self.options = ["Play", "Leaverborad", "Quit"]
+        self.options = ["Play", "Leaderboard", "Setting", "Quit"]
         self.index = 0
-
-    def _draw_text(self, text: str, font: pygame.font.Font,
-                   color: tuple[int, int, int], y: int) -> None:
-        surface = font.render(text, True, color)
-        rect = surface.get_rect(center=(self.screen.get_width() // 2, y))
-        self.screen.blit(surface, rect)
 
     def draw(self) -> None:
         self.screen.fill(self.BG)
@@ -38,6 +26,15 @@ class Home:
             label = f"> {option} <" if i == self.index else option
             self._draw_text(label, self.font, color, h // 2 + i * 70)
         pygame.display.flip()
+
+    def _option_at(self, position: tuple[int, int]) -> int | None:
+        h = self.screen.get_height()
+        for i in range(len(self.options)):
+            y = h // 2 + i * 70
+            rect = pygame.Rect(0, y - 30, self.screen.get_width(), 60)
+            if rect.collidepoint(position):
+                return i
+        return None
 
     def run(self) -> str:
         running = True
