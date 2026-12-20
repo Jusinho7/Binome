@@ -194,7 +194,7 @@ class Home(BaseView):
                         self.index = (self.index - 1) % len(self.options)
                     elif event.key in (pygame.K_DOWN, pygame.K_s):
                         self.index = (self.index + 1) % len(self.options)
-                    elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+                    elif event.key == pygame.K_RETURN:
                         choice = self.options[self.index].lower()
                         if choice == "quit":
                             self._stop()
