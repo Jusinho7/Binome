@@ -190,9 +190,6 @@ class Home(BaseView):
                     self._stop()
                     return "quit"
                 if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        self._stop()
-                        return "quit"
                     if event.key in (pygame.K_UP, pygame.K_w):
                         self.index = (self.index - 1) % len(self.options)
                     elif event.key in (pygame.K_DOWN, pygame.K_s):
