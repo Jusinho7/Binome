@@ -129,16 +129,6 @@ class Party:
                     elif event.key == pygame.K_ESCAPE:
                         son.play_choice()
                         return "resume"
-                elif event.type == pygame.MOUSEMOTION:
-                    for i, option_rect in enumerate(option_rects):
-                        if option_rect.collidepoint(event.pos):
-                            selected = i
-                elif event.type == pygame.MOUSEBUTTONDOWN:
-                    if event.button == 1:
-                        for i, option_rect in enumerate(option_rects):
-                            if option_rect.collidepoint(event.pos):
-                                son.play_choice()
-                                return actions[i]
 
             self.screen.blit(blurred, (0, 0))
             self.screen.blit(tint, (0, 0))
