@@ -1,10 +1,11 @@
 from typing import NamedTuple
 import pygame
 from ..base import BaseView
-from ..localization import render_text, set_language, translate
+from ..localization import localization, text_renderer
 from ..son import son
 from .setting_audio import SettingAudio
 from .setting_language import SettingLanguage
+from .save_language import language_store
 from .setting import (
     GeneralPreferences,
     Layout,
@@ -13,10 +14,7 @@ from .setting import (
 )
 from .setting_widgets import (
     Color,
-    draw_glow,
-    draw_key_button,
-    draw_pointer,
-    key_button_width,
+    setting_widgets,
 )
 
 
@@ -75,7 +73,7 @@ class Setting(SettingGeneralMixin, BaseView):
             size=size,
             screen=screen,
             sreen=sreen,
-            caption=translate("settings.title"),
+            caption=localization.translate("settings.title"),
         )
         background = self._load_background("setting_background.png")
         self._backdrop = background.copy()
@@ -122,7 +120,7 @@ class Setting(SettingGeneralMixin, BaseView):
         while True:
             font = self._font(current)
             font.set_bold(bold)
-            surface = render_text(font, text, color)
+            surface = text_renderer.render(font, text, color)
             if (
                 not max_width
                 or surface.get_width() <= max_width
@@ -133,18 +131,22 @@ class Setting(SettingGeneralMixin, BaseView):
         shown = text
         while max_width and surface.get_width() > max_width and len(shown) > 1:
             shown = shown[:-1]
-            surface = render_text(font, shown.rstrip() + "...", color)
+            surface = text_renderer.render(
+                font, shown.rstrip() + "...", color
+            )
         if len(self._text_cache) > 600:
             self._text_cache.clear()
         self._text_cache[key] = surface
         return surface
 
     def _on_off(self, enabled: bool) -> str:
-        return translate("settings.on" if enabled else "settings.off").upper()
+        return localization.translate(
+            "settings.on" if enabled else "settings.off"
+        ).upper()
 
     def _theme_name(self) -> str:
         name = self.BACKGROUND_PRESETS[self.background_index][0]
-        return translate(f"theme.{name.lower()}")
+        return localization.translate(f"theme.{name.lower()}")
 
     def _layout(self) -> Layout:
         width, height = self.screen.get_size()
@@ -205,14 +207,16 @@ class Setting(SettingGeneralMixin, BaseView):
             labels: list[pygame.Surface] = []
             for _, label_key in specs:
                 try:
-                    label_text = translate(label_key)
+                    label_text = localization.translate(label_key)
                 except KeyError:
                     label_text = label_key.rsplit(".", 1)[-1].replace("_", " ")
                 labels.append(
                     self._text(label_text, label_size, self.TEXT)
                 )
             widths = [
-                key_button_width(key, label, button_height)
+                setting_widgets.key_button_width(
+                    key, label, button_height
+                )
                 for key, label in zip(keys, labels)
             ]
             total = sum(widths) + max(0, len(specs) - 1) * gap
@@ -245,7 +249,7 @@ class Setting(SettingGeneralMixin, BaseView):
         self,
         max_width: int,
     ) -> pygame.Surface:
-        text = translate("settings.title").upper()
+        text = localization.translate("settings.title").upper()
         size = self._px(104, 22)
         key = (text, size, max_width)
         cached = self._title_cache.get(key)
@@ -253,7 +257,7 @@ class Setting(SettingGeneralMixin, BaseView):
             return cached
         while True:
             font = self._font(size)
-            main = render_text(font, text, (225, 166, 36))
+            main = text_renderer.render(font, text, (225, 166, 36))
             if main.get_width() <= max_width or size <= 22:
                 break
             size -= 2
@@ -273,7 +277,7 @@ class Setting(SettingGeneralMixin, BaseView):
         selected: bool,
     ) -> None:
         if selected:
-            draw_glow(self.screen, rect, 9, 9, 95)
+            setting_widgets.draw_glow(self.screen, rect, 9, 9, 95)
         fill = pygame.Surface(rect.size, pygame.SRCALPHA)
         pygame.draw.rect(
             fill,
@@ -292,14 +296,14 @@ class Setting(SettingGeneralMixin, BaseView):
         ball = max(8, min(12, int(rect.height * 0.21)))
         text_width = max(40, rect.width - 14 - (ball * 2 + 38))
         title = self._text(
-            translate(key),
+            localization.translate(key),
             self._px(16, 10),
             self.GOLD if selected else self.WHITE,
             max_width=text_width,
             min_size=9,
         )
         hint = self._text(
-            translate(f"{key}_hint"),
+            localization.translate(f"{key}_hint"),
             self._px(10, 8),
             self.MUTED,
             max_width=rect.width - 28,
@@ -311,7 +315,7 @@ class Setting(SettingGeneralMixin, BaseView):
             (rect.left + 14, rect.bottom - hint.get_height() - 5),
         )
         if selected:
-            draw_pointer(
+            setting_widgets.draw_pointer(
                 self.screen,
                 (rect.right + 7, rect.centery),
                 7,
@@ -319,7 +323,7 @@ class Setting(SettingGeneralMixin, BaseView):
             )
 
     def _draw_panel(self, panel: pygame.Rect) -> None:
-        draw_glow(self.screen, panel, 14, 12, 75)
+        setting_widgets.draw_glow(self.screen, panel, 14, 12, 75)
         pygame.draw.rect(
             self.screen,
             (92, 44, 14, 228),
@@ -330,7 +334,7 @@ class Setting(SettingGeneralMixin, BaseView):
 
         key = self.CATEGORY_KEYS[self.active_category]
         heading = self._text(
-            translate(key),
+            localization.translate(key),
             self._px(30, 20),
             self.GOLD,
             max_width=panel.width - 60,
@@ -391,12 +395,12 @@ class Setting(SettingGeneralMixin, BaseView):
             else "settings.controls_options"
         )
         value = self._text(
-            translate("settings.coming_soon"),
+            localization.translate("settings.coming_soon"),
             self._px(21, 13),
             self.MUTED
         )
         title = self._text(
-            translate(key),
+            localization.translate(key),
             self._px(21, 13),
             self.TEXT,
             max_width=max(40, row.width - value.get_width() - 60),
@@ -414,7 +418,7 @@ class Setting(SettingGeneralMixin, BaseView):
 
     def _draw_footer(self) -> None:
         for button in self._footer_buttons():
-            draw_key_button(
+            setting_widgets.draw_key_button(
                 self.screen,
                 button.rect,
                 button.key,
@@ -478,10 +482,13 @@ class Setting(SettingGeneralMixin, BaseView):
                 son.set_volume(sound_type, son.MAX_VOLUME)
                 son.set_muted(sound_type, False)
         elif self.active_category == 4:
-            set_language("en")
+            language_store.save("en")
+            localization.set_language("en")
             codes = [code for code, _ in self.language_settings.languages]
             self.language_settings.selected = codes.index("en")
-            pygame.display.set_caption(translate("settings.title"))
+            pygame.display.set_caption(
+                localization.translate("settings.title")
+            )
         else:
             return
         son.play_choice()

@@ -1,9 +1,9 @@
 import pygame
 
 from ..base import BaseView
-from ..localization import render_text, translate
+from ..localization import localization, text_renderer
 from ..son import son
-from .scores import load_scores
+from .scores import score_repository
 
 
 class Home(BaseView):
@@ -31,7 +31,10 @@ class Home(BaseView):
             "settings",
             "quit",
         )
-        self.top_scores = load_scores(highscore_filename, limit=4)
+        self.top_scores = score_repository.load_scores(
+            highscore_filename,
+            limit=4,
+        )
         self.index = 0
 
     def draw(self) -> None:
@@ -61,14 +64,14 @@ class Home(BaseView):
             accent = (255, 190, 110) if selected else self.TEXT
             self._draw_icon(option, (rect.left + 25, rect.centery), accent)
 
-            label = render_text(
+            label = text_renderer.render(
                 self.font,
-                translate(f"menu.{option_key}").upper(),
+                localization.translate(f"menu.{option_key}").upper(),
                 accent,
             )
-            detail = render_text(
+            detail = text_renderer.render(
                 self.subtitle_font,
-                translate(f"menu.subtitle.{option_key}"),
+                localization.translate(f"menu.subtitle.{option_key}"),
                 (220, 205, 180) if selected else (190, 190, 195),
             )
             text_gap = 0
@@ -121,9 +124,9 @@ class Home(BaseView):
         self.screen.blit(panel_surface, panel.topleft)
 
         heading_font = self._font(min(42, max(24, int(height * 0.06))))
-        heading = render_text(
+        heading = text_renderer.render(
             heading_font,
-            translate("menu.top_scores"),
+            localization.translate("menu.top_scores"),
             self.TITLE,
         )
         self.screen.blit(
@@ -164,7 +167,7 @@ class Home(BaseView):
                 ),
             )
 
-            name_label = render_text(
+            name_label = text_renderer.render(
                 self.score_font,
                 name.upper(),
                 self.TEXT,
@@ -188,9 +191,9 @@ class Home(BaseView):
             )
 
         if not self.top_scores:
-            empty = render_text(
+            empty = text_renderer.render(
                 self.subtitle_font,
-                translate("common.no_scores"),
+                localization.translate("common.no_scores"),
                 self.TEXT,
             )
             self.screen.blit(
@@ -294,11 +297,11 @@ class Home(BaseView):
         son.stop()
         pygame.quit()
 
-
-def main() -> None:
-    choice = Home().run()
-    print(f"Choix : {choice}")
+    @classmethod
+    def main(cls) -> None:
+        choice = cls().run()
+        print(f"Choix : {choice}")
 
 
 if __name__ == "__main__":
-    main()
+    Home.main()

@@ -2,8 +2,8 @@ import math
 from pathlib import Path
 
 import pygame
-from ..base import load_font
-from ..localization import render_text, translate
+from ..base import font_loader
+from ..localization import localization, text_renderer
 from ..son import son
 
 
@@ -35,7 +35,7 @@ class PauseMenu:
 
     def _font(self, size: int) -> pygame.font.Font:
         if size not in self._fonts:
-            self._fonts[size] = load_font(size)
+            self._fonts[size] = font_loader.load(size)
         return self._fonts[size]
 
     def _load_panel_background(
@@ -112,11 +112,11 @@ class PauseMenu:
 
         font_size = max(12, round(rect.height * 0.42))
         font = self._font(font_size)
-        text = render_text(font, label.upper(), color)
+        text = text_renderer.render(font, label.upper(), color)
         max_width = rect.width - 48
         while text.get_width() > max_width and font_size > 10:
             font_size -= 1
-            text = render_text(
+            text = text_renderer.render(
                 self._font(font_size),
                 label.upper(),
                 color,
@@ -162,9 +162,9 @@ class PauseMenu:
         self.screen.blit(stats_background, box.topleft)
 
         header_font = self._font(max(9, round(10 * scale)))
-        header = render_text(
+        header = text_renderer.render(
             header_font,
-            translate("pause.session_stats").upper(),
+            localization.translate("pause.session_stats").upper(),
             self.GOLD,
         )
         self.screen.blit(
@@ -176,11 +176,19 @@ class PauseMenu:
 
         minutes, seconds = divmod(self.elapsed_seconds, 60)
         values = (
-            ("score", translate("pause.score"), f"{self.score:,}"),
-            ("level", translate("pause.level"), f"{self.level:02d}"),
+            (
+                "score",
+                localization.translate("pause.score"),
+                f"{self.score:,}",
+            ),
+            (
+                "level",
+                localization.translate("pause.level"),
+                f"{self.level:02d}",
+            ),
             (
                 "time",
-                translate("pause.time"),
+                localization.translate("pause.time"),
                 f"{minutes:02d}:{seconds:02d}",
             ),
         )
@@ -201,14 +209,16 @@ class PauseMenu:
                 kind,
                 (box.left + round(17 * scale), center_y),
             )
-            label_surface = render_text(font, label.upper(), self.MUTED)
+            label_surface = text_renderer.render(
+                font, label.upper(), self.MUTED
+            )
             self.screen.blit(
                 label_surface,
                 label_surface.get_rect(
                     midleft=(box.left + round(30 * scale), center_y)
                 ),
             )
-            value_surface = render_text(font, value, self.ORANGE)
+            value_surface = text_renderer.render(font, value, self.ORANGE)
             self.screen.blit(
                 value_surface,
                 value_surface.get_rect(
@@ -227,7 +237,11 @@ class PauseMenu:
 
         scale = min(panel.width / 290, panel.height / 498)
         title_font = self._font(max(24, round(34 * scale)))
-        title = render_text(title_font, translate("pause.title"), self.GOLD)
+        title = text_renderer.render(
+            title_font,
+            localization.translate("pause.title"),
+            self.GOLD,
+        )
         self.screen.blit(
             title,
             title.get_rect(
@@ -248,25 +262,25 @@ class PauseMenu:
             )
             self._draw_button(
                 rect,
-                translate(f"pause.{option}"),
+                localization.translate(f"pause.{option}"),
                 index == selected,
             )
 
         self._draw_stats(panel, scale)
         footer_size = max(7, round(8 * scale))
         footer_font = self._font(footer_size)
-        footer = render_text(
+        footer = text_renderer.render(
             footer_font,
-            translate("pause.footer"),
+            localization.translate("pause.footer"),
             self.MUTED,
         )
         footer_width = panel.width - 24
         while footer.get_width() > footer_width and footer_size > 7:
             footer_size -= 1
             footer_font = self._font(footer_size)
-            footer = render_text(
+            footer = text_renderer.render(
                 footer_font,
-                translate("pause.footer"),
+                localization.translate("pause.footer"),
                 self.MUTED,
             )
         self.screen.blit(

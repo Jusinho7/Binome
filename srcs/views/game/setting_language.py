@@ -2,15 +2,10 @@ import math
 
 import pygame
 
-from ..base import load_font
-from ..localization import (
-    available_languages,
-    current_language,
-    render_text,
-    set_language,
-    translate,
-)
+from ..base import font_loader
+from ..localization import localization, text_renderer
 from ..son import son
+from .save_language import language_store
 
 
 class SettingLanguage:
@@ -18,9 +13,9 @@ class SettingLanguage:
     SELECTED = (255, 190, 60)
 
     def __init__(self) -> None:
-        self.languages = available_languages()
+        self.languages = localization.available_languages()
         codes = [code for code, _ in self.languages]
-        self.selected = codes.index(current_language())
+        self.selected = codes.index(localization.current_language())
         self.scroll_offset = 0
 
     def _layout(
@@ -70,8 +65,11 @@ class SettingLanguage:
 
     def apply(self) -> None:
         code, _ = self.languages[self.selected]
-        set_language(code)
-        pygame.display.set_caption(translate("settings.title"))
+        language_store.save(code)
+        localization.set_language(code)
+        pygame.display.set_caption(
+            localization.translate("settings.title")
+        )
         son.play_choice()
 
     @staticmethod
@@ -324,7 +322,7 @@ class SettingLanguage:
                 row_height,
             )
             code, name = self.languages[index]
-            is_current = code == current_language()
+            is_current = code == localization.current_language()
             is_selected = index == self.selected
             pygame.draw.rect(
                 screen,
@@ -355,13 +353,17 @@ class SettingLanguage:
             self._draw_flag(screen, code, flag)
             name_font = font
             name_width = row.right - flag.right - 20
-            name_surface = render_text(name_font, name, text_color)
+            name_surface = text_renderer.render(
+                name_font, name, text_color
+            )
             while (
                 name_surface.get_width() > name_width
                 and name_font.get_height() > 12
             ):
-                name_font = load_font(name_font.get_height() - 1)
-                name_surface = render_text(name_font, name, text_color)
+                name_font = font_loader.load(name_font.get_height() - 1)
+                name_surface = text_renderer.render(
+                    name_font, name, text_color
+                )
             screen.blit(
                 name_surface,
                 name_surface.get_rect(

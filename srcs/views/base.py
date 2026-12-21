@@ -3,15 +3,19 @@ from pathlib import Path
 import pygame
 
 
-ORBITRON_FONT_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "assets"
-    / "Orbitron[wght].ttf"
-)
+class FontLoader:
+    def __init__(self) -> None:
+        self.path = (
+            Path(__file__).resolve().parent.parent
+            / "assets"
+            / "Orbitron[wght].ttf"
+        )
+
+    def load(self, size: int) -> pygame.font.Font:
+        return pygame.font.Font(str(self.path), size)
 
 
-def load_font(size: int) -> pygame.font.Font:
-    return pygame.font.Font(str(ORBITRON_FONT_PATH), size)
+font_loader = FontLoader()
 
 
 class BaseView:
@@ -42,7 +46,7 @@ class BaseView:
         self.clock = pygame.time.Clock()
 
     def _font(self, size: int) -> pygame.font.Font:
-        return load_font(size)
+        return font_loader.load(size)
 
     def _load_background(self, filename: str) -> pygame.Surface:
         asset_path = (

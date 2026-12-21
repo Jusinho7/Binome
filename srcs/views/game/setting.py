@@ -1,17 +1,11 @@
 from dataclasses import dataclass
-from typing import NamedTuple, TYPE_CHECKING
+from typing import NamedTuple
 
 import pygame
 
-if TYPE_CHECKING:
-    from .setting_other import Setting
-
-from ..localization import translate
+from ..localization import localization
 from ..son import son
-from .setting_widgets import (
-    draw_theme_swatch,
-    draw_toggle,
-)
+from .setting_widgets import setting_widgets
 
 
 @dataclass
@@ -122,28 +116,30 @@ class SettingGeneralMixin:
         general = self.preferences
         if index == 0:
             return (
-                translate("settings.game_theme"),
-                translate("settings.theme_hint"),
+                localization.translate("settings.game_theme"),
+                localization.translate("settings.theme_hint"),
                 self._theme_name(),
                 None,
             )
         if index == 1:
             return (
-                translate("settings.ghost_difficulty"),
-                translate("settings.ghost_difficulty_hint"),
-                translate(self.DIFFICULTY_KEYS[general.ghost_difficulty]),
+                localization.translate("settings.ghost_difficulty"),
+                localization.translate("settings.ghost_difficulty_hint"),
+                localization.translate(
+                    self.DIFFICULTY_KEYS[general.ghost_difficulty]
+                ),
                 None,
             )
         if index == 2:
             return (
-                translate("settings.show_fps"),
-                translate("settings.show_fps_hint"),
+                localization.translate("settings.show_fps"),
+                localization.translate("settings.show_fps_hint"),
                 self._on_off(general.show_fps),
                 general.show_fps,
             )
         return (
-            translate("settings.autosave"),
-            translate("settings.autosave_hint"),
+            localization.translate("settings.autosave"),
+            localization.translate("settings.autosave_hint"),
             self._on_off(general.autosave),
             general.autosave,
         )
@@ -231,7 +227,7 @@ class SettingGeneralMixin:
             self._draw_row_text(row, title, hint, controls.text_limit)
             if controls.toggle is not None:
                 self.screen.blit(controls.value, controls.value_rect)
-                draw_toggle(
+                setting_widgets.draw_toggle(
                     self.screen,
                     controls.toggle,
                     bool(toggle_state),
@@ -243,7 +239,7 @@ class SettingGeneralMixin:
                     _, background, wall, _ = self.BACKGROUND_PRESETS[
                         self.background_index
                     ]
-                    draw_theme_swatch(
+                    setting_widgets.draw_theme_swatch(
                         self.screen,
                         controls.swatch,
                         background,
@@ -287,15 +283,6 @@ __all__ = [
     "GeneralPreferences",
     "Layout",
     "RowLayout",
-    "Setting",
     "SettingGeneralMixin",
     "preferences",
 ]
-
-
-def __getattr__(name: str):
-    if name == "Setting":
-        from .setting_other import Setting
-
-        return Setting
-    raise AttributeError(name)

@@ -1,9 +1,9 @@
 import pygame
 
 from ..base import BaseView
-from ..localization import render_text, translate
+from ..localization import localization, text_renderer
 from ..son import son
-from .scores import load_scores
+from .scores import score_repository
 
 
 class Leaderboard(BaseView):
@@ -20,7 +20,7 @@ class Leaderboard(BaseView):
             size=size,
             screen=screen,
             sreen=sreen,
-            caption=translate("leaderboard.title"),
+            caption=localization.translate("leaderboard.title"),
         )
         self.background = self._load_background(
             "leaderboard_background.png"
@@ -32,7 +32,7 @@ class Leaderboard(BaseView):
         self.score_font = self._font(min(25, max(18, int(height * 0.055))))
         self.small_font = self._font(min(20, max(16, int(height * 0.028))))
         self.filename = filename
-        self.scores = load_scores(self.filename)
+        self.scores = score_repository.load_scores(self.filename)
         self.scroll = 0
 
     def _layout(self) -> tuple[pygame.Rect, list[pygame.Rect], int]:
@@ -74,9 +74,9 @@ class Leaderboard(BaseView):
         self.screen.blit(self.background, (0, 0))
         self.screen.blit(self.background_overlay, (0, 0))
         panel, rows, footer_y = self._layout()
-        title = render_text(
+        title = text_renderer.render(
             self.title_font,
-            translate("leaderboard.title").upper(),
+            localization.translate("leaderboard.title").upper(),
             self.TITLE,
         )
         title_y = int(self.screen.get_height() * 0.14)
@@ -130,7 +130,7 @@ class Leaderboard(BaseView):
                     rank_label.get_rect(center=badge_center),
                 )
 
-                name_label = render_text(
+                name_label = text_renderer.render(
                     self.font,
                     name.upper(),
                     self.TEXT,
@@ -158,9 +158,9 @@ class Leaderboard(BaseView):
                 self.screen.set_clip(None)
                 self.screen.blit(score_label, score_rect)
         else:
-            message = render_text(
+            message = text_renderer.render(
                 self.font,
-                translate("common.no_scores"),
+                localization.translate("common.no_scores"),
                 self.EMPTY,
             )
             message_center = (panel.centerx, panel.height // 2)
@@ -169,9 +169,9 @@ class Leaderboard(BaseView):
                 message.get_rect(center=message_center),
             )
 
-        footer = render_text(
+        footer = text_renderer.render(
             self.small_font,
-            translate("leaderboard.footer"),
+            localization.translate("leaderboard.footer"),
             self.TEXT,
         )
         self.screen.blit(

@@ -1,7 +1,7 @@
 import pygame
 
-from ..base import load_font
-from ..localization import render_text, translate
+from ..base import font_loader
+from ..localization import localization, text_renderer
 from ..son import Son, son
 
 
@@ -52,19 +52,25 @@ class SettingAudio:
     ) -> tuple[pygame.Rect, pygame.Rect, pygame.Rect, str, str]:
         level = self.sound.volume(sound_type)
         muted = self.sound.is_muted(sound_type)
-        label = translate(f"audio.{sound_type}")
+        label = localization.translate(f"audio.{sound_type}")
         value = f"{level}/5"
-        state = translate("settings.off" if muted else "settings.on")
+        state = localization.translate(
+            "settings.off" if muted else "settings.on"
+        )
 
         padding = 12
         gap = 8
         text_color = (255, 255, 255)
         state_width = max(
             44,
-            render_text(font, state, text_color).get_width() + 16,
+            text_renderer.render(font, state, text_color).get_width() + 16,
         )
-        value_width = render_text(font, value, text_color).get_width()
-        label_width = render_text(font, label, text_color).get_width()
+        value_width = text_renderer.render(
+            font, value, text_color
+        ).get_width()
+        label_width = text_renderer.render(
+            font, label, text_color
+        ).get_width()
         bar_width = max(
             28,
             min(
@@ -136,7 +142,9 @@ class SettingAudio:
                 sound_type,
                 small_font,
             )
-            label_surface = render_text(small_font, label, text_color)
+            label_surface = text_renderer.render(
+                small_font, label, text_color
+            )
             screen.blit(
                 label_surface,
                 label_surface.get_rect(
@@ -165,7 +173,9 @@ class SettingAudio:
                     border_radius=3,
                 )
 
-            value_surface = render_text(small_font, value, text_color)
+            value_surface = text_renderer.render(
+                small_font, value, text_color
+            )
             screen.blit(
                 value_surface,
                 value_surface.get_rect(center=value_rect.center),
@@ -185,9 +195,11 @@ class SettingAudio:
                 width=1,
                 border_radius=6,
             )
-            state_surface = render_text(
+            state_surface = text_renderer.render(
                 small_font,
-                translate("settings.off" if muted else "settings.on"),
+                localization.translate(
+                    "settings.off" if muted else "settings.on"
+                ),
                 state_color,
             )
             screen.blit(
@@ -196,19 +208,19 @@ class SettingAudio:
             )
 
         help_size = max(10, small_font.get_height() - 8)
-        help_font = load_font(help_size)
-        help_text = render_text(
+        help_font = font_loader.load(help_size)
+        help_text = text_renderer.render(
             help_font,
-            translate("audio.help"),
+            localization.translate("audio.help"),
             muted_color,
         )
         help_width = panel.width - 28
         while help_text.get_width() > help_width and help_size > 10:
             help_size -= 1
-            help_font = load_font(help_size)
-            help_text = render_text(
+            help_font = font_loader.load(help_size)
+            help_text = text_renderer.render(
                 help_font,
-                translate("audio.help"),
+                localization.translate("audio.help"),
                 muted_color,
             )
         screen.set_clip(

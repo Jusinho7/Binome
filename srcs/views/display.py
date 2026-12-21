@@ -1,6 +1,7 @@
 from mazegenerator import MazeGenerator
 
 from .game import Party
+from .game.save_language import language_store
 from .menu.home import Home
 from .menu.about import Leaderboard
 from .game import Setting
@@ -18,6 +19,7 @@ class Display:
         self.sound_enabled = True
 
     def run(self) -> None:
+        language_store.load()
         party = Party(
             self.gen,
             cell_size=self.cell_size,

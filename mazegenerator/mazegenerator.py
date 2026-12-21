@@ -1,6 +1,15 @@
 import random
 from collections import deque
+from dataclasses import dataclass
 from typing import Iterator
+
+
+@dataclass
+class MazeFrame:
+    x: int
+    y: int
+    non_mutable: int
+    neighbors: Iterator[tuple[int, int, int, int]]
 
 
 class MazeGenerator:
@@ -139,26 +148,24 @@ class MazeGenerator:
                         self._maze[y][x] = self._maze[y][x] & (~code)
                         self._maze[ny][nx] = self._maze[ny][nx] & (~opp_code)
 
-    def _generate_maze(self, x: int, y: int, from_code: int) -> None:
-        # Iterative depth-first carving with an explicit stack, so very large
-        # mazes never hit Python's recursion limit. Each frame keeps its own
-        # neighbour generator, which preserves the original lazy evaluation
-        # order (and its random side effects) exactly as the recursive version.
-        def _enter(cx, cy, fcode):
-            self._path[cy][cx] = 1
-            non_mutable = self._maze[cy][cx]
-            self._maze[cy][cx] = 15 & ~fcode
-            return [cx, cy, non_mutable, self._get_neighbors(cx, cy)]
+    def _enter(self, x: int, y: int, from_code: int) -> MazeFrame:
+        self._path[y][x] = 1
+        non_mutable = self._maze[y][x]
+        self._maze[y][x] = 15 & ~from_code
+        return MazeFrame(x, y, non_mutable, self._get_neighbors(x, y))
 
-        stack = [_enter(x, y, from_code)]
+    def _generate_maze(self, x: int, y: int, from_code: int) -> None:
+        # Each frame keeps its own lazy neighbour iterator and random side
+        # effects, matching the original depth-first traversal order.
+        stack = [self._enter(x, y, from_code)]
         while stack:
-            cx, cy, non_mutable, gen = stack[-1]
+            frame = stack[-1]
             advanced = False
-            for nx, ny, code, opp_code in gen:
-                if code & non_mutable:
+            for nx, ny, code, opp_code in frame.neighbors:
+                if code & frame.non_mutable:
                     continue
-                self._maze[cy][cx] = self._maze[cy][cx] & (~code)
-                stack.append(_enter(nx, ny, opp_code))
+                self._maze[frame.y][frame.x] &= ~code
+                stack.append(self._enter(nx, ny, opp_code))
                 advanced = True
                 break
             if not advanced:
