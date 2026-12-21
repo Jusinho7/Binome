@@ -58,7 +58,6 @@ class SettingGeneralMixin:
     GOLD: tuple[int, int, int]
     ORANGE: tuple[int, int, int]
     WHITE: tuple[int, int, int]
-    SOFT_ORANGE: tuple[int, int, int]
     BACKGROUND_PRESETS: tuple[
         tuple[
             str,

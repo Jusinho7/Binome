@@ -17,6 +17,11 @@ pause.resume,Resume,Reprendre,继续,متابعة,Continuar,Continuar,再開,For
 pause.leaderboard,Leaderboard,Classement,排行榜,لوحة المتصدرين,Clasificación,Classificação,ランキング,Rangliste,Classifica,Таблица лидеров,Classificação,Filaharan'ny isa,Ranking,Sıralama,리더보드
 pause.settings,Settings,Paramètres,设置,الإعدادات,Ajustes,Definições,設定,Einstellungen,Impostazioni,Настройки,Configurações,Fikirana,Ustawienia,Ayarlar,설정
 pause.quit,Quit,Quitter,退出,خروج,Salir,Sair,終了,Beenden,Esci,Выход,Sair,ออก,Wyjdź,Çıkış,종료
+pause.session_stats,Session stats,Statistiques de session,会话统计,إحصائيات الجلسة,Estadísticas de sesión,Estatísticas da sessão,セッション統計,Sitzungsstatistik,Statistiche sessione,Статистика сессии,Estatísticas da sessão,Statistika momba ny lalao,Statystyki sesji,Oturum istatistikleri,세션 통계
+pause.score,Score,Score,得分,النتيجة,Puntuación,Pontuação,スコア,Punktzahl,Punteggio,Счёт,Pontuação,Isa,Wynik,Skor,점수
+pause.level,Level,Niveau,关卡,المستوى,Nivel,Nível,レベル,Level,Livello,Уровень,Nível,Haavo,Poziom,Seviye,레벨
+pause.time,Time,Temps,时间,الوقت,Tiempo,Tempo,時間,Zeit,Tempo,Время,Tempo,Fotoana,Czas,Süre,시간
+pause.footer,UP/DOWN MOVE | ENTER CONFIRM | ESC BACK,HAUT/BAS DÉPLACER | ENTRÉE VALIDER | ÉCHAP RETOUR,上下移动 | ENTER 确认 | ESC 返回,أعلى/أسفل تحريك | ENTER تأكيد | ESC رجوع,ARRIBA/ABAJO MOVER | ENTER CONFIRMAR | ESC VOLVER,CIMA/BAIXO MOVER | ENTER CONFIRMAR | ESC VOLTAR,上下移動 | ENTER 決定 | ESC 戻る,OBEN/UNTEN BEWEGEN | ENTER BESTÄTIGEN | ESC ZURÜCK,SU/GIÙ MUOVI | INVIO CONFERMA | ESC INDIETRO,ВВЕРХ/ВНИЗ ВЫБОР | ENTER ПОДТВЕРДИТЬ | ESC НАЗАД,CIMA/BAIXO MOVER | ENTER CONFIRMAR | ESC VOLTAR,AMBONY/AMBANY MIHETSAKA | ENTER MANAMARINA | ESC MIVERINA,GÓRA/DÓŁ WYBÓR | ENTER POTWIERDŹ | ESC WRÓĆ,YUKARI/AŞAĞI HAREKET | ENTER ONAYLA | ESC GERİ,위/아래 이동 | ENTER 확인 | ESC 뒤로
 settings.title,Settings,Paramètres,设置,الإعدادات,Ajustes,Definições,設定,Einstellungen,Impostazioni,Настройки,Configurações,Fikirana,Ustawienia,Ayarlar,설정
 settings.general,GENERAL,GÉNÉRAL,常规,عام,GENERAL,GERAL,一般,ALLGEMEIN,GENERALE,ОБЩИЕ,GERAL,ANKAPOBENY,OGÓLNE,GENEL,일반
 settings.graphics,GRAPHICS,GRAPHISMES,图像,الرسومات,GRÁFICOS,GRÁFICOS,グラフィック,GRAFIK,GRAFICA,ГРАФИКА,GRÁFICOS,ENDRIKA,SZATA GRAFICZNA,GRAFİK,그래픽

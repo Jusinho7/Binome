@@ -32,7 +32,6 @@ class Setting(SettingGeneralMixin, BaseView):
     GOLD = (255, 200, 80)
     ORANGE = (255, 140, 40)
     WHITE = (255, 255, 255)
-    SOFT_ORANGE = (235, 150, 70)
 
     BACKGROUND_PRESETS: tuple[
         tuple[
@@ -278,7 +277,7 @@ class Setting(SettingGeneralMixin, BaseView):
         fill = pygame.Surface(rect.size, pygame.SRCALPHA)
         pygame.draw.rect(
             fill,
-            (92, 44, 14, 228) if selected else (0, 0, 0, 0),
+            (92, 44, 14, 255) if selected else (0, 0, 0, 0),
             fill.get_rect(),
         )
         self.screen.blit(fill, rect.topleft)

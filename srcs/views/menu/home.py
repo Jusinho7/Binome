@@ -16,12 +16,12 @@ class Home(BaseView):
         highscore_filename: str = "highscores.json",
     ) -> None:
         super().__init__(size=size, screen=screen)
-        self.background = self._load_background("menu_background.png")
+        self.background = self._load_background("home_background.png")
         self.background_overlay = self._background_overlay(110)
         height = self.screen.get_height()
-        subtitle_size = min(14, max(12, int(height * 0.028)))
+        subtitle_size = min(18, max(15, int(height * 0.03)))
         self.title_font = self._font(min(100, max(48, int(height * 0.14))))
-        self.font = self._font(min(30, max(16, int(height * 0.045))))
+        self.font = self._font(min(36, max(18, int(height * 0.052))))
         self.subtitle_font = self._font(subtitle_size)
         self.score_font = self._font(subtitle_size)
         self.options = ["Play", "Leaderboard", "Setting", "Quit"]
@@ -66,7 +66,6 @@ class Home(BaseView):
                 translate(f"menu.{option_key}").upper(),
                 accent,
             )
-            self.screen.blit(label, (rect.left + 48, rect.top + 8))
             detail = render_text(
                 self.subtitle_font,
                 translate(f"menu.subtitle.{option_key}"),
@@ -121,7 +120,7 @@ class Home(BaseView):
         panel_surface.fill((8, 12, 24, 155))
         self.screen.blit(panel_surface, panel.topleft)
 
-        heading_font = self._font(min(38, max(22, int(height * 0.055))))
+        heading_font = self._font(min(42, max(24, int(height * 0.06))))
         heading = render_text(
             heading_font,
             translate("menu.top_scores"),
@@ -265,6 +264,7 @@ class Home(BaseView):
             pygame.draw.line(self.screen, color, (x, y - 13), (x, y - 1), 2)
 
     def run(self) -> str:
+        pygame.mouse.set_visible(False)
         running = True
         while running:
             for event in pygame.event.get():

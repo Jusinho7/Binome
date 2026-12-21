@@ -181,6 +181,7 @@ class Leaderboard(BaseView):
         pygame.display.flip()
 
     def run(self) -> str:
+        pygame.mouse.set_visible(False)
         running = True
         while running:
             for event in pygame.event.get():
@@ -208,10 +209,3 @@ class Leaderboard(BaseView):
             son.update()
             self.clock.tick(30)
         return "menu"
-
-    def run1(self) -> None:
-        self.run()
-
-
-class About(Leaderboard):
-    pass
