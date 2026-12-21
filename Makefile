@@ -1,57 +1,26 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: srasolov <srasolov@student.42antananari    +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2026/03/12 09:24:52 by srasolov          #+#    #+#              #
-#    Updated: 2026/03/17 10:26:49 by srasolov         ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
+NAME    := pac-man.py
+CONFIG  := config.json
 
-NAME = push_swap
+.PHONY: install run debug clean lint lint-strict
 
-CC = cc
-CFLAGS = -Wall -Wextra -Werror
+install:
+	uv sync
 
-SRCS =  main.c \
-        checker.c \
-        check_files.c \
-        ft_split.c \
-        push.c \
-        swap.c \
-        rotate.c \
-        reverse.c \
-        utils.c \
-        ft_printf.c \
-        ft_putchar.c \
-        ft_putstr.c \
-        ft_putnbr.c \
-        ft_puthex.c \
-        ft_putptr.c \
-        ft_putunsigned.c\
-        ft_strcmp.c \
-        check_flag.c \
-        sort.c \
-        sort_simple.c 
+run:
+	uv run python3 $(NAME) $(CONFIG)
 
-OBJS = $(SRCS:.c=.o)
-
-all: $(NAME)
-
-$(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
-
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+debug:
+	uv run python3 -m pdb $(NAME) $(CONFIG)
 
 clean:
-	rm -f $(OBJS)
+	@rm -rf __pycache__ .mypy_cache .pytest_cache
+	@find . -type d -name "__pycache__" -exec rm -rf {} +
+	@find . -type f -name "*.pyc" -delete
 
-fclean: clean
-	rm -f $(NAME)
+lint:
+	uv run flake8 .
+	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
-re: fclean all
-
-.PHONY: all clean fclean re
+lint-strict:
+	uv run flake8 .
+	uv run mypy . --strict
