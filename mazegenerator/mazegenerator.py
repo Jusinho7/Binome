@@ -178,7 +178,10 @@ class MazeGenerator:
                  (0, 1, 4, 'S'), (-1, 0, 8, 'W')]   # dx, dy, wall code, letter
         start = (self._entryx, self._entryy)
         goal = (self._exitx, self._exity)
-        prev: dict = {start: None}
+        prev: dict[
+            tuple[int, int],
+            tuple[tuple[int, int], str] | None,
+        ] = {start: None}
         queue = deque([start])
         while queue:
             x, y = queue.popleft()
@@ -197,8 +200,11 @@ class MazeGenerator:
             return
         letters = []
         cur = goal
-        while prev[cur] is not None:
-            parent, letter = prev[cur]
+        while True:
+            previous = prev[cur]
+            if previous is None:
+                break
+            parent, letter = previous
             letters.append(letter)
             cur = parent
         self._shortest_path = ''.join(reversed(letters))

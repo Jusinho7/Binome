@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from typing import cast
+from functools import lru_cache
 
 from ..localization import localization
 
@@ -58,4 +59,6 @@ class LanguageStore:
         localization.set_language(language)
 
 
-language_store = LanguageStore()
+@lru_cache(maxsize=1)
+def language_store() -> LanguageStore:
+    return LanguageStore()

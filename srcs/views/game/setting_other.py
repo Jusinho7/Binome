@@ -482,7 +482,7 @@ class Setting(SettingGeneralMixin, BaseView):
                 son.set_volume(sound_type, son.MAX_VOLUME)
                 son.set_muted(sound_type, False)
         elif self.active_category == 4:
-            language_store.save("en")
+            language_store().save("en")
             localization.set_language("en")
             codes = [code for code, _ in self.language_settings.languages]
             self.language_settings.selected = codes.index("en")

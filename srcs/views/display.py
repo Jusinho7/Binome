@@ -19,7 +19,7 @@ class Display:
         self.sound_enabled = True
 
     def run(self) -> None:
-        language_store.load()
+        language_store().load()
         party = Party(
             self.gen,
             cell_size=self.cell_size,

@@ -1,15 +1,29 @@
-NAME    := pac-man.py
-CONFIG  := config.json
+NAME     := pac-man.py
+CONFIG   := config.json
 
-.PHONY: install run debug clean lint lint-strict
+FONT_DIR := $(HOME)/.local/share/fonts
+FONT_URL := https://github.com/notofonts/noto-cjk/raw/main/Sans/OTC
+FONTS    := $(FONT_DIR)/NotoSansCJK-Regular.ttc $(FONT_DIR)/NotoSansCJK-Bold.ttc
 
-install:
+.PHONY: install fonts run debug clean lint lint-strict
+
+install: fonts
 	uv sync
 
-run:
+fonts: $(FONTS)
+
+$(FONT_DIR)/%.ttc:
+	@echo "Installing font $*..."
+	@mkdir -p $(FONT_DIR)
+	@wget -q -O $@.tmp $(FONT_URL)/$*.ttc
+	@mv $@.tmp $@
+	@fc-cache -f $(FONT_DIR)
+	@echo "Font $* installed."
+
+run: fonts
 	uv run python3 $(NAME) $(CONFIG)
 
-debug:
+debug: fonts
 	uv run python3 -m pdb $(NAME) $(CONFIG)
 
 clean:
@@ -18,9 +32,12 @@ clean:
 	@find . -type f -name "*.pyc" -delete
 
 lint:
-	uv run flake8 .
-	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	uv run flake8 . --exclude=.venv,mazegenerator
+	uv run mypy . --exclude='(\.venv|mazegenerator)' \
+		--warn-return-any --warn-unused-ignores \
+		--ignore-missing-imports --disallow-untyped-defs \
+		--check-untyped-defs
 
 lint-strict:
-	uv run flake8 .
-	uv run mypy . --strict
+	uv run flake8 . --exclude=.venv,mazegenerator
+	uv run mypy . --strict --exclude='(\.venv|mazegenerator)'

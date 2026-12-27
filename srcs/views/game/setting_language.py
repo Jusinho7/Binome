@@ -65,7 +65,7 @@ class SettingLanguage:
 
     def apply(self) -> None:
         code, _ = self.languages[self.selected]
-        language_store.save(code)
+        language_store().save(code)
         localization.set_language(code)
         pygame.display.set_caption(
             localization.translate("settings.title")

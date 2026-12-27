@@ -29,4 +29,10 @@ class Motor:
             print(f"Error: {e}")
             sys.exit(1)
         except KeyboardInterrupt:
-            print("\nInterrupted.")
+            print("\n\033[33mWarning: Interrupted.\033[0m")
+        except RuntimeError:
+            message = (
+                "\033[31mError: Required fallback font is not installed: "
+                "Noto Sans CJK SC\033[0m"
+            )
+            print(message, file=sys.stderr)

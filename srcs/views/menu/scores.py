@@ -39,7 +39,7 @@ class ScoreRepository:
         if not isinstance(data, list):
             return []
 
-        entries = cast(list[Any], data)
+        entries = data
         scores: list[tuple[str, str]] = []
         for rank, entry in enumerate(entries, 1):
             if isinstance(entry, dict):
