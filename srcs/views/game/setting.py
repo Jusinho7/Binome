@@ -227,7 +227,7 @@ class SettingGeneralMixin:
             self._draw_row_text(row, title, hint, controls.text_limit)
             if controls.toggle is not None:
                 self.screen.blit(controls.value, controls.value_rect)
-                setting_widgets.draw_toggle(
+                setting_widgets().draw_toggle(
                     self.screen,
                     controls.toggle,
                     bool(toggle_state),
@@ -239,7 +239,7 @@ class SettingGeneralMixin:
                     _, background, wall, _ = self.BACKGROUND_PRESETS[
                         self.background_index
                     ]
-                    setting_widgets.draw_theme_swatch(
+                    setting_widgets().draw_theme_swatch(
                         self.screen,
                         controls.swatch,
                         background,

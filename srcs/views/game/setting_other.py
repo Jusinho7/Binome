@@ -214,7 +214,7 @@ class Setting(SettingGeneralMixin, BaseView):
                     self._text(label_text, label_size, self.TEXT)
                 )
             widths = [
-                setting_widgets.key_button_width(
+                setting_widgets().key_button_width(
                     key, label, button_height
                 )
                 for key, label in zip(keys, labels)
@@ -277,7 +277,7 @@ class Setting(SettingGeneralMixin, BaseView):
         selected: bool,
     ) -> None:
         if selected:
-            setting_widgets.draw_glow(self.screen, rect, 9, 9, 95)
+            setting_widgets().draw_glow(self.screen, rect, 9, 9, 95)
         fill = pygame.Surface(rect.size, pygame.SRCALPHA)
         pygame.draw.rect(
             fill,
@@ -315,7 +315,7 @@ class Setting(SettingGeneralMixin, BaseView):
             (rect.left + 14, rect.bottom - hint.get_height() - 5),
         )
         if selected:
-            setting_widgets.draw_pointer(
+            setting_widgets().draw_pointer(
                 self.screen,
                 (rect.right + 7, rect.centery),
                 7,
@@ -323,7 +323,7 @@ class Setting(SettingGeneralMixin, BaseView):
             )
 
     def _draw_panel(self, panel: pygame.Rect) -> None:
-        setting_widgets.draw_glow(self.screen, panel, 14, 12, 75)
+        setting_widgets().draw_glow(self.screen, panel, 14, 12, 75)
         pygame.draw.rect(
             self.screen,
             (92, 44, 14, 228),
@@ -418,7 +418,7 @@ class Setting(SettingGeneralMixin, BaseView):
 
     def _draw_footer(self) -> None:
         for button in self._footer_buttons():
-            setting_widgets.draw_key_button(
+            setting_widgets().draw_key_button(
                 self.screen,
                 button.rect,
                 button.key,

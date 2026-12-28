@@ -1,6 +1,8 @@
 import pygame
 
 from ..localization import text_renderer
+from functools import lru_cache
+
 
 Color = tuple[int, int, int]
 
@@ -212,4 +214,6 @@ class SettingWidgets:
         )
 
 
-setting_widgets = SettingWidgets()
+@lru_cache(maxsize=1)
+def setting_widgets() -> SettingWidgets:
+    return SettingWidgets()
