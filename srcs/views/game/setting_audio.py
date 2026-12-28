@@ -3,6 +3,7 @@ import pygame
 from ..base import font_loader
 from ..localization import localization, text_renderer
 from ..son import Son, son
+from .save_audio import audio_store
 
 
 class SettingAudio:
@@ -22,11 +23,13 @@ class SettingAudio:
         updated = max(1, min(self.sound.MAX_VOLUME, current + direction))
         if updated != current:
             self.sound.set_volume(sound_type, updated)
+            audio_store().save(self.sound)
             self.sound.play_choice()
 
     def toggle_mute(self) -> None:
         sound_type = self.sound.SOUND_TYPES[self.selected]
         self.sound.toggle_mute(sound_type)
+        audio_store().save(self.sound)
         self.sound.play_choice()
 
     def _rows(self, panel: pygame.Rect) -> list[pygame.Rect]:
@@ -270,6 +273,7 @@ class SettingAudio:
                 updated = max(1, min(self.sound.MAX_VOLUME, level))
                 if updated != current:
                     self.sound.set_volume(sound_type, updated)
+                    audio_store().save(self.sound)
                     self.sound.play_choice()
             return True
         return False

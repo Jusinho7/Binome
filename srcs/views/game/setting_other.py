@@ -5,6 +5,7 @@ from ..localization import localization, text_renderer
 from ..son import son
 from .setting_audio import SettingAudio
 from .setting_language import SettingLanguage
+from .save_audio import audio_store
 from .save_language import language_store
 from .setting import (
     GeneralPreferences,
@@ -481,6 +482,7 @@ class Setting(SettingGeneralMixin, BaseView):
             for sound_type in son().SOUND_TYPES:
                 son().set_volume(sound_type, son().MAX_VOLUME)
                 son().set_muted(sound_type, False)
+            audio_store().save(son())
         elif self.active_category == 4:
             language_store().save("en")
             localization().set_language("en")
