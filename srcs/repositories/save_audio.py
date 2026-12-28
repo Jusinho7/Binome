@@ -2,12 +2,12 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from ..son import Son, son
+from ..views.son import Son, son
 
 
 class AudioStore:
     def __init__(self) -> None:
-        self.path = Path(__file__).resolve().parents[3] / "audio.json"
+        self.path = Path(__file__).resolve().parents[2] / "audio.json"
 
     def save(self, sound: Son | None = None) -> None:
         current = sound if sound is not None else son()

@@ -5,8 +5,8 @@ from ..localization import localization, text_renderer
 from ..son import son
 from .setting_audio import SettingAudio
 from .setting_language import SettingLanguage
-from .save_audio import audio_store
-from .save_language import language_store
+from ...repositories.save_audio import audio_store
+from ...repositories.save_language import language_store
 from .setting import (
     GeneralPreferences,
     Layout,

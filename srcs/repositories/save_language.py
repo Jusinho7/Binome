@@ -3,12 +3,12 @@ from pathlib import Path
 from typing import cast
 from functools import lru_cache
 
-from ..localization import localization
+from ..views.localization import localization
 
 
 class LanguageStore:
     def __init__(self) -> None:
-        self.path = Path(__file__).resolve().parents[3] / "language.json"
+        self.path = Path(__file__).resolve().parents[2] / "language.json"
 
     def save(self, language: str) -> None:
         supported_languages = {

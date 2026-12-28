@@ -3,7 +3,7 @@ import pygame
 from ..base import BaseView
 from ..localization import localization, text_renderer
 from ..son import son
-from .scores import score_repository
+from ...repositories.scores import score_repository
 
 
 class Home(BaseView):

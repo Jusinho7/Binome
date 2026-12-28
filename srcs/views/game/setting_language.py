@@ -5,7 +5,7 @@ import pygame
 from ..base import font_loader
 from ..localization import localization, text_renderer
 from ..son import son
-from .save_language import language_store
+from ...repositories.save_language import language_store
 
 
 class SettingLanguage:

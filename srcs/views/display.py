@@ -1,8 +1,8 @@
 from mazegenerator import MazeGenerator
 
 from .game import Party
-from .game.save_audio import audio_store
-from .game.save_language import language_store
+from ..repositories.save_audio import audio_store
+from ..repositories.save_language import language_store
 from .menu.home import Home
 from .menu.about import Leaderboard
 from .game import Setting
