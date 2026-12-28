@@ -12,7 +12,7 @@ class LanguageStore:
 
     def save(self, language: str) -> None:
         supported_languages = {
-            code for code, _ in localization.available_languages()
+            code for code, _ in localization().available_languages()
         }
         if language not in supported_languages:
             raise ValueError(f"Unsupported language: {language}")
@@ -49,14 +49,14 @@ class LanguageStore:
             raise ValueError(f"Missing language code in {self.path}")
 
         supported_languages = {
-            code for code, _ in localization.available_languages()
+            code for code, _ in localization().available_languages()
         }
         if language not in supported_languages:
             raise ValueError(
                 f"Unsupported saved language {language!r} in {self.path}"
             )
 
-        localization.set_language(language)
+        localization().set_language(language)
 
 
 @lru_cache(maxsize=1)

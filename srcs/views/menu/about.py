@@ -20,7 +20,7 @@ class Leaderboard(BaseView):
             size=size,
             screen=screen,
             sreen=sreen,
-            caption=localization.translate("leaderboard.title"),
+            caption=localization().translate("leaderboard.title"),
         )
         self.background = self._load_background(
             "leaderboard_background.png"
@@ -74,9 +74,9 @@ class Leaderboard(BaseView):
         self.screen.blit(self.background, (0, 0))
         self.screen.blit(self.background_overlay, (0, 0))
         panel, rows, footer_y = self._layout()
-        title = text_renderer.render(
+        title = text_renderer().render(
             self.title_font,
-            localization.translate("leaderboard.title").upper(),
+            localization().translate("leaderboard.title").upper(),
             self.TITLE,
         )
         title_y = int(self.screen.get_height() * 0.14)
@@ -130,7 +130,7 @@ class Leaderboard(BaseView):
                     rank_label.get_rect(center=badge_center),
                 )
 
-                name_label = text_renderer.render(
+                name_label = text_renderer().render(
                     self.font,
                     name.upper(),
                     self.TEXT,
@@ -158,9 +158,9 @@ class Leaderboard(BaseView):
                 self.screen.set_clip(None)
                 self.screen.blit(score_label, score_rect)
         else:
-            message = text_renderer.render(
+            message = text_renderer().render(
                 self.font,
-                localization.translate("common.no_scores"),
+                localization().translate("common.no_scores"),
                 self.EMPTY,
             )
             message_center = (panel.centerx, panel.height // 2)
@@ -169,9 +169,9 @@ class Leaderboard(BaseView):
                 message.get_rect(center=message_center),
             )
 
-        footer = text_renderer.render(
+        footer = text_renderer().render(
             self.small_font,
-            localization.translate("leaderboard.footer"),
+            localization().translate("leaderboard.footer"),
             self.TEXT,
         )
         self.screen.blit(

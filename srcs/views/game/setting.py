@@ -116,30 +116,30 @@ class SettingGeneralMixin:
         general = self.preferences
         if index == 0:
             return (
-                localization.translate("settings.game_theme"),
-                localization.translate("settings.theme_hint"),
+                localization().translate("settings.game_theme"),
+                localization().translate("settings.theme_hint"),
                 self._theme_name(),
                 None,
             )
         if index == 1:
             return (
-                localization.translate("settings.ghost_difficulty"),
-                localization.translate("settings.ghost_difficulty_hint"),
-                localization.translate(
+                localization().translate("settings.ghost_difficulty"),
+                localization().translate("settings.ghost_difficulty_hint"),
+                localization().translate(
                     self.DIFFICULTY_KEYS[general.ghost_difficulty]
                 ),
                 None,
             )
         if index == 2:
             return (
-                localization.translate("settings.show_fps"),
-                localization.translate("settings.show_fps_hint"),
+                localization().translate("settings.show_fps"),
+                localization().translate("settings.show_fps_hint"),
                 self._on_off(general.show_fps),
                 general.show_fps,
             )
         return (
-            localization.translate("settings.autosave"),
-            localization.translate("settings.autosave_hint"),
+            localization().translate("settings.autosave"),
+            localization().translate("settings.autosave_hint"),
             self._on_off(general.autosave),
             general.autosave,
         )

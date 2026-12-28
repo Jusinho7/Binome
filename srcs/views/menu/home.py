@@ -64,14 +64,14 @@ class Home(BaseView):
             accent = (255, 190, 110) if selected else self.TEXT
             self._draw_icon(option, (rect.left + 25, rect.centery), accent)
 
-            label = text_renderer.render(
+            label = text_renderer().render(
                 self.font,
-                localization.translate(f"menu.{option_key}").upper(),
+                localization().translate(f"menu.{option_key}").upper(),
                 accent,
             )
-            detail = text_renderer.render(
+            detail = text_renderer().render(
                 self.subtitle_font,
-                localization.translate(f"menu.subtitle.{option_key}"),
+                localization().translate(f"menu.subtitle.{option_key}"),
                 (220, 205, 180) if selected else (190, 190, 195),
             )
             text_gap = 0
@@ -124,9 +124,9 @@ class Home(BaseView):
         self.screen.blit(panel_surface, panel.topleft)
 
         heading_font = self._font(min(42, max(24, int(height * 0.06))))
-        heading = text_renderer.render(
+        heading = text_renderer().render(
             heading_font,
-            localization.translate("menu.top_scores"),
+            localization().translate("menu.top_scores"),
             self.TITLE,
         )
         self.screen.blit(
@@ -167,7 +167,7 @@ class Home(BaseView):
                 ),
             )
 
-            name_label = text_renderer.render(
+            name_label = text_renderer().render(
                 self.score_font,
                 name.upper(),
                 self.TEXT,
@@ -191,9 +191,9 @@ class Home(BaseView):
             )
 
         if not self.top_scores:
-            empty = text_renderer.render(
+            empty = text_renderer().render(
                 self.subtitle_font,
-                localization.translate("common.no_scores"),
+                localization().translate("common.no_scores"),
                 self.TEXT,
             )
             self.screen.blit(

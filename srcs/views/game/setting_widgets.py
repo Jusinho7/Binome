@@ -60,7 +60,7 @@ class SettingWidgets:
         top: Color,
         bottom: Color,
     ) -> pygame.Surface:
-        mask = text_renderer.render(font, text, (255, 255, 255))
+        mask = text_renderer().render(font, text, (255, 255, 255))
         width, height = mask.get_size()
         gradient = pygame.Surface((width, height), pygame.SRCALPHA)
         for y in range(height):

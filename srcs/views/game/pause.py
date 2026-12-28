@@ -112,11 +112,11 @@ class PauseMenu:
 
         font_size = max(12, round(rect.height * 0.42))
         font = self._font(font_size)
-        text = text_renderer.render(font, label.upper(), color)
+        text = text_renderer().render(font, label.upper(), color)
         max_width = rect.width - 48
         while text.get_width() > max_width and font_size > 10:
             font_size -= 1
-            text = text_renderer.render(
+            text = text_renderer().render(
                 self._font(font_size),
                 label.upper(),
                 color,
@@ -162,9 +162,9 @@ class PauseMenu:
         self.screen.blit(stats_background, box.topleft)
 
         header_font = self._font(max(9, round(10 * scale)))
-        header = text_renderer.render(
+        header = text_renderer().render(
             header_font,
-            localization.translate("pause.session_stats").upper(),
+            localization().translate("pause.session_stats").upper(),
             self.GOLD,
         )
         self.screen.blit(
@@ -178,17 +178,17 @@ class PauseMenu:
         values = (
             (
                 "score",
-                localization.translate("pause.score"),
+                localization().translate("pause.score"),
                 f"{self.score:,}",
             ),
             (
                 "level",
-                localization.translate("pause.level"),
+                localization().translate("pause.level"),
                 f"{self.level:02d}",
             ),
             (
                 "time",
-                localization.translate("pause.time"),
+                localization().translate("pause.time"),
                 f"{minutes:02d}:{seconds:02d}",
             ),
         )
@@ -209,7 +209,7 @@ class PauseMenu:
                 kind,
                 (box.left + round(17 * scale), center_y),
             )
-            label_surface = text_renderer.render(
+            label_surface = text_renderer().render(
                 font, label.upper(), self.MUTED
             )
             self.screen.blit(
@@ -218,7 +218,7 @@ class PauseMenu:
                     midleft=(box.left + round(30 * scale), center_y)
                 ),
             )
-            value_surface = text_renderer.render(font, value, self.ORANGE)
+            value_surface = text_renderer().render(font, value, self.ORANGE)
             self.screen.blit(
                 value_surface,
                 value_surface.get_rect(
@@ -237,9 +237,9 @@ class PauseMenu:
 
         scale = min(panel.width / 290, panel.height / 498)
         title_font = self._font(max(24, round(34 * scale)))
-        title = text_renderer.render(
+        title = text_renderer().render(
             title_font,
-            localization.translate("pause.title"),
+            localization().translate("pause.title"),
             self.GOLD,
         )
         self.screen.blit(
@@ -262,25 +262,25 @@ class PauseMenu:
             )
             self._draw_button(
                 rect,
-                localization.translate(f"pause.{option}"),
+                localization().translate(f"pause.{option}"),
                 index == selected,
             )
 
         self._draw_stats(panel, scale)
         footer_size = max(7, round(8 * scale))
         footer_font = self._font(footer_size)
-        footer = text_renderer.render(
+        footer = text_renderer().render(
             footer_font,
-            localization.translate("pause.footer"),
+            localization().translate("pause.footer"),
             self.MUTED,
         )
         footer_width = panel.width - 24
         while footer.get_width() > footer_width and footer_size > 7:
             footer_size -= 1
             footer_font = self._font(footer_size)
-            footer = text_renderer.render(
+            footer = text_renderer().render(
                 footer_font,
-                localization.translate("pause.footer"),
+                localization().translate("pause.footer"),
                 self.MUTED,
             )
         self.screen.blit(

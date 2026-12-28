@@ -13,9 +13,9 @@ class SettingLanguage:
     SELECTED = (255, 190, 60)
 
     def __init__(self) -> None:
-        self.languages = localization.available_languages()
+        self.languages = localization().available_languages()
         codes = [code for code, _ in self.languages]
-        self.selected = codes.index(localization.current_language())
+        self.selected = codes.index(localization().current_language())
         self.scroll_offset = 0
 
     def _layout(
@@ -66,9 +66,9 @@ class SettingLanguage:
     def apply(self) -> None:
         code, _ = self.languages[self.selected]
         language_store().save(code)
-        localization.set_language(code)
+        localization().set_language(code)
         pygame.display.set_caption(
-            localization.translate("settings.title")
+            localization().translate("settings.title")
         )
         son().play_choice()
 
@@ -322,7 +322,7 @@ class SettingLanguage:
                 row_height,
             )
             code, name = self.languages[index]
-            is_current = code == localization.current_language()
+            is_current = code == localization().current_language()
             is_selected = index == self.selected
             pygame.draw.rect(
                 screen,
@@ -353,7 +353,7 @@ class SettingLanguage:
             self._draw_flag(screen, code, flag)
             name_font = font
             name_width = row.right - flag.right - 20
-            name_surface = text_renderer.render(
+            name_surface = text_renderer().render(
                 name_font, name, text_color
             )
             while (
@@ -361,7 +361,7 @@ class SettingLanguage:
                 and name_font.get_height() > 12
             ):
                 name_font = font_loader.load(name_font.get_height() - 1)
-                name_surface = text_renderer.render(
+                name_surface = text_renderer().render(
                     name_font, name, text_color
                 )
             screen.blit(

@@ -216,5 +216,11 @@ class TextRenderer:
         return result
 
 
-localization = Localization()
-text_renderer = TextRenderer(localization)
+@lru_cache(maxsize=1)
+def localization() -> Localization:
+    return Localization()
+
+
+@lru_cache(maxsize=1)
+def text_renderer() -> TextRenderer:
+    return TextRenderer(localization())
