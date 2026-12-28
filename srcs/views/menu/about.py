@@ -32,7 +32,7 @@ class Leaderboard(BaseView):
         self.score_font = self._font(min(25, max(18, int(height * 0.055))))
         self.small_font = self._font(min(20, max(16, int(height * 0.028))))
         self.filename = filename
-        self.scores = score_repository.load_scores(self.filename)
+        self.scores = score_repository().load_scores(self.filename)
         self.scroll = 0
 
     def _layout(self) -> tuple[pygame.Rect, list[pygame.Rect], int]:

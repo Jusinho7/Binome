@@ -1,6 +1,7 @@
 import json
 from decimal import Decimal, InvalidOperation
 from typing import Any, cast
+from functools import lru_cache
 
 
 class ScoreRepository:
@@ -59,4 +60,6 @@ class ScoreRepository:
         return scores[:limit]
 
 
-score_repository = ScoreRepository()
+@lru_cache(maxsize=1)
+def score_repository() -> ScoreRepository:
+    return ScoreRepository()

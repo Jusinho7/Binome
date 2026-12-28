@@ -31,7 +31,7 @@ class Home(BaseView):
             "settings",
             "quit",
         )
-        self.top_scores = score_repository.load_scores(
+        self.top_scores = score_repository().load_scores(
             highscore_filename,
             limit=4,
         )
