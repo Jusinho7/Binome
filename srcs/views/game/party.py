@@ -108,7 +108,7 @@ class Party:
                     return "quit"
                 self.sound_enabled, self.background_index = settings
             else:
-                son.stop()
+                son().stop()
                 return action
 
     def run(self) -> str:

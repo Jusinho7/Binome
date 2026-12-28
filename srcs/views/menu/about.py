@@ -189,7 +189,7 @@ class Leaderboard(BaseView):
                     running = False
                 elif event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
-                        son.play_choice()
+                        son().play_choice()
                         running = False
                     elif event.key == pygame.K_DOWN:
                         _, rows, _ = self._layout()
@@ -198,14 +198,14 @@ class Leaderboard(BaseView):
                             max(0, len(self.scores) - len(rows)),
                         )
                         if new_scroll != self.scroll:
-                            son.play_scroll()
+                            son().play_scroll()
                         self.scroll = new_scroll
                     elif event.key == pygame.K_UP:
                         new_scroll = max(0, self.scroll - 1)
                         if new_scroll != self.scroll:
-                            son.play_scroll()
+                            son().play_scroll()
                         self.scroll = new_scroll
             self.draw()
-            son.update()
+            son().update()
             self.clock.tick(30)
         return "menu"

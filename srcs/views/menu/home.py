@@ -277,24 +277,24 @@ class Home(BaseView):
                 if event.type == pygame.KEYDOWN:
                     if event.key in (pygame.K_UP, pygame.K_w):
                         self.index = (self.index - 1) % len(self.options)
-                        son.play_scroll()
+                        son().play_scroll()
                     elif event.key in (pygame.K_DOWN, pygame.K_s):
                         self.index = (self.index + 1) % len(self.options)
-                        son.play_scroll()
+                        son().play_scroll()
                     elif event.key == pygame.K_RETURN:
-                        son.play_choice()
+                        son().play_choice()
                         choice = self.options[self.index].lower()
                         if choice == "quit":
                             self._stop()
                         return choice
             self.draw()
-            son.update()
+            son().update()
             self.clock.tick(30)
         self._stop()
         return ""
 
     def _stop(self) -> None:
-        son.stop()
+        son().stop()
         pygame.quit()
 
     @classmethod

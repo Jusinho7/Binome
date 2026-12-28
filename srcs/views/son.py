@@ -4,6 +4,7 @@ import random
 from pathlib import Path
 import struct
 import wave
+from functools import lru_cache
 
 import pygame
 
@@ -156,4 +157,6 @@ class Son:
         return pygame.mixer.Sound(file=BytesIO(audio.getvalue()))
 
 
-son = Son()
+@lru_cache(maxsize=1)
+def son() -> Son:
+    return Son()

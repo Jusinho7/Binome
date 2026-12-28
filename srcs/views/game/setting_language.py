@@ -51,7 +51,7 @@ class SettingLanguage:
         self.selected = (self.selected + direction) % len(self.languages)
         _, _, _, visible = self._layout(panel)
         self._keep_selection_visible(visible)
-        son.play_scroll()
+        son().play_scroll()
 
     def scroll(self, direction: int, panel: pygame.Rect) -> None:
         _, _, _, visible = self._layout(panel)
@@ -61,7 +61,7 @@ class SettingLanguage:
             self.selected = self.scroll_offset
         elif self.selected >= self.scroll_offset + visible:
             self.selected = self.scroll_offset + visible - 1
-        son.play_scroll()
+        son().play_scroll()
 
     def apply(self) -> None:
         code, _ = self.languages[self.selected]
@@ -70,7 +70,7 @@ class SettingLanguage:
         pygame.display.set_caption(
             localization.translate("settings.title")
         )
-        son.play_choice()
+        son().play_choice()
 
     @staticmethod
     def _draw_star(
@@ -410,7 +410,7 @@ class SettingLanguage:
             if row.collidepoint(position):
                 if self.selected != index:
                     self.selected = index
-                    son.play_scroll()
+                    son().play_scroll()
                 return True
 
         if track.collidepoint(position) and len(self.languages) > visible:
@@ -425,7 +425,7 @@ class SettingLanguage:
                 self.selected = self.scroll_offset
             elif self.selected >= self.scroll_offset + visible:
                 self.selected = self.scroll_offset + visible - 1
-            son.play_scroll()
+            son().play_scroll()
             return True
         return False
 

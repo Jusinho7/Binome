@@ -307,18 +307,18 @@ class PauseMenu:
                     continue
                 if event.key in (pygame.K_UP, pygame.K_w):
                     selected = (selected - 1) % len(self.OPTIONS)
-                    son.play_scroll()
+                    son().play_scroll()
                 elif event.key in (pygame.K_DOWN, pygame.K_s):
                     selected = (selected + 1) % len(self.OPTIONS)
-                    son.play_scroll()
+                    son().play_scroll()
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-                    son.play_choice()
+                    son().play_choice()
                     return self.ACTIONS[selected]
                 elif event.key == pygame.K_ESCAPE:
-                    son.play_choice()
+                    son().play_choice()
                     return "resume"
 
             self._draw(background, selected)
             pygame.display.flip()
-            son.update()
+            son().update()
             self.clock.tick(30)

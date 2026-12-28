@@ -28,7 +28,7 @@ class Display:
         )
         party.sound_enabled = self.sound_enabled
         while True:
-            son.set_enabled(self.sound_enabled)
+            son().set_enabled(self.sound_enabled)
             choice = Home(
                 size=party.get_size(),
                 screen=party.screen,
@@ -36,7 +36,7 @@ class Display:
             ).run()
 
             if choice == "play":
-                son.stop()
+                son().stop()
                 party.run()
                 self.sound_enabled = party.sound_enabled
             elif choice == "leaderboard":
@@ -52,9 +52,9 @@ class Display:
                     sound_enabled=self.sound_enabled,
                 ).run()
                 if settings is None:
-                    son.stop()
+                    son().stop()
                     break
                 self.sound_enabled, _ = settings
             else:
-                son.stop()
+                son().stop()
                 break

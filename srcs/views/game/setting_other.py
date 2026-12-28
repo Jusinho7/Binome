@@ -82,7 +82,7 @@ class Setting(SettingGeneralMixin, BaseView):
         self.font = self._font(min(30, max(20, int(height * 0.045))))
         self.small_font = self._font(min(21, max(16, int(height * 0.03))))
         self.sound_enabled = sound_enabled
-        son.set_enabled(sound_enabled)
+        son().set_enabled(sound_enabled)
         self.audio_settings = SettingAudio()
         self.language_settings = SettingLanguage()
         self.preferences = general if general is not None else preferences
@@ -463,7 +463,7 @@ class Setting(SettingGeneralMixin, BaseView):
 
     def _switch_category(self, index: int) -> None:
         self.active_category = index % len(self.CATEGORY_KEYS)
-        son.play_scroll()
+        son().play_scroll()
 
     def _confirm(self) -> None:
         if self.active_category == 0:
@@ -478,9 +478,9 @@ class Setting(SettingGeneralMixin, BaseView):
             self.background_index = 0
             self.preferences.reset()
         elif self.active_category == 2:
-            for sound_type in son.SOUND_TYPES:
-                son.set_volume(sound_type, son.MAX_VOLUME)
-                son.set_muted(sound_type, False)
+            for sound_type in son().SOUND_TYPES:
+                son().set_volume(sound_type, son().MAX_VOLUME)
+                son().set_muted(sound_type, False)
         elif self.active_category == 4:
             language_store().save("en")
             localization.set_language("en")
@@ -491,7 +491,7 @@ class Setting(SettingGeneralMixin, BaseView):
             )
         else:
             return
-        son.play_choice()
+        son().play_choice()
 
     def _audio_key(self, key: int) -> None:
         if key == pygame.K_UP:
@@ -517,7 +517,7 @@ class Setting(SettingGeneralMixin, BaseView):
     def _on_key(self, event: pygame.event.Event) -> bool:
         key = event.key
         if key == pygame.K_ESCAPE:
-            son.play_choice()
+            son().play_choice()
             return True
         if key == pygame.K_TAB:
             step = -1 if event.mod & pygame.KMOD_CTRL else 1
@@ -549,5 +549,5 @@ class Setting(SettingGeneralMixin, BaseView):
                         return self.sound_enabled, self.background_index
 
             self.draw()
-            son.update()
+            son().update()
             self.clock.tick(30)

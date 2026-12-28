@@ -262,15 +262,15 @@ class SettingGeneralMixin:
             general.show_fps = not general.show_fps
         else:
             general.autosave = not general.autosave
-        son.play_choice()
+        son().play_choice()
 
     def _general_key(self, key: int) -> None:
         if key == pygame.K_UP:
             self.row_index = (self.row_index - 1) % self.GENERAL_ROW_COUNT
-            son.play_scroll()
+            son().play_scroll()
         elif key == pygame.K_DOWN:
             self.row_index = (self.row_index + 1) % self.GENERAL_ROW_COUNT
-            son.play_scroll()
+            son().play_scroll()
         elif key == pygame.K_LEFT:
             self._adjust_row(self.row_index, -1)
         elif key == pygame.K_RIGHT:

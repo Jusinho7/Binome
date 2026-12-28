@@ -6,7 +6,7 @@ from ..son import Son, son
 
 
 class SettingAudio:
-    def __init__(self, sound: Son = son) -> None:
+    def __init__(self, sound: Son = son()) -> None:
         self.sound = sound
         self.selected = 0
 
