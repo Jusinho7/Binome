@@ -52,9 +52,9 @@ class SettingAudio:
     ) -> tuple[pygame.Rect, pygame.Rect, pygame.Rect, str, str]:
         level = self.sound.volume(sound_type)
         muted = self.sound.is_muted(sound_type)
-        label = localization.translate(f"audio.{sound_type}")
+        label = localization().translate(f"audio.{sound_type}")
         value = f"{level}/5"
-        state = localization.translate(
+        state = localization().translate(
             "settings.off" if muted else "settings.on"
         )
 
@@ -63,12 +63,12 @@ class SettingAudio:
         text_color = (255, 255, 255)
         state_width = max(
             44,
-            text_renderer.render(font, state, text_color).get_width() + 16,
+            text_renderer().render(font, state, text_color).get_width() + 16,
         )
-        value_width = text_renderer.render(
+        value_width = text_renderer().render(
             font, value, text_color
         ).get_width()
-        label_width = text_renderer.render(
+        label_width = text_renderer().render(
             font, label, text_color
         ).get_width()
         bar_width = max(
@@ -142,7 +142,7 @@ class SettingAudio:
                 sound_type,
                 small_font,
             )
-            label_surface = text_renderer.render(
+            label_surface = text_renderer().render(
                 small_font, label, text_color
             )
             screen.blit(
@@ -173,7 +173,7 @@ class SettingAudio:
                     border_radius=3,
                 )
 
-            value_surface = text_renderer.render(
+            value_surface = text_renderer().render(
                 small_font, value, text_color
             )
             screen.blit(
@@ -195,9 +195,9 @@ class SettingAudio:
                 width=1,
                 border_radius=6,
             )
-            state_surface = text_renderer.render(
+            state_surface = text_renderer().render(
                 small_font,
-                localization.translate(
+                localization().translate(
                     "settings.off" if muted else "settings.on"
                 ),
                 state_color,
@@ -209,18 +209,18 @@ class SettingAudio:
 
         help_size = max(10, small_font.get_height() - 8)
         help_font = font_loader.load(help_size)
-        help_text = text_renderer.render(
+        help_text = text_renderer().render(
             help_font,
-            localization.translate("audio.help"),
+            localization().translate("audio.help"),
             muted_color,
         )
         help_width = panel.width - 28
         while help_text.get_width() > help_width and help_size > 10:
             help_size -= 1
             help_font = font_loader.load(help_size)
-            help_text = text_renderer.render(
+            help_text = text_renderer().render(
                 help_font,
-                localization.translate("audio.help"),
+                localization().translate("audio.help"),
                 muted_color,
             )
         screen.set_clip(
