@@ -1,22 +1,22 @@
+from collections.abc import Callable
 from typing import NamedTuple
 import pygame
 from ..base import BaseView
 from ..localization import localization, text_renderer
 from ..son import son
-from .setting_audio import SettingAudio
-from .setting_language import SettingLanguage
-from ...repositories.save_audio import audio_store
-from ...repositories.save_language import language_store
-from .setting import (
+from .audio import SettingAudio
+from .language import SettingLanguage
+from .general import (
     GeneralPreferences,
     Layout,
     SettingGeneralMixin,
     preferences,
 )
-from .setting_widgets import (
+from .widgets import (
     Color,
     setting_widgets,
 )
+from ..theme import BACKGROUND_PRESETS as _BACKGROUND_PRESETS
 
 
 class FooterButton(NamedTuple):
@@ -32,20 +32,7 @@ class Setting(SettingGeneralMixin, BaseView):
     ORANGE = (255, 140, 40)
     WHITE = (255, 255, 255)
 
-    BACKGROUND_PRESETS: tuple[
-        tuple[
-            str,
-            tuple[int, int, int],
-            tuple[int, int, int],
-            tuple[int, int, int],
-        ],
-        ...,
-    ] = (
-        ("Midnight", (15, 15, 25), (50, 80, 255), (30, 40, 110)),
-        ("Ocean", (8, 26, 45), (45, 160, 220), (20, 65, 105)),
-        ("Forest", (12, 32, 24), (90, 190, 115), (35, 90, 55)),
-        ("Sunset", (38, 20, 30), (245, 120, 70), (115, 45, 65)),
-    )
+    BACKGROUND_PRESETS = _BACKGROUND_PRESETS
     CATEGORY_KEYS = (
         "settings.general",
         "settings.graphics",
@@ -69,6 +56,11 @@ class Setting(SettingGeneralMixin, BaseView):
         sound_enabled: bool = True,
         background_index: int = 0,
         general: GeneralPreferences | None = None,
+        *,
+        on_adjust_volume: Callable[[str, int], bool],
+        on_toggle_mute: Callable[[str], None],
+        on_reset_audio: Callable[[], None],
+        on_language_selected: Callable[[str], None],
     ) -> None:
         super().__init__(
             size=size,
@@ -83,8 +75,13 @@ class Setting(SettingGeneralMixin, BaseView):
         self.font = self._font(min(30, max(20, int(height * 0.045))))
         self.small_font = self._font(min(21, max(16, int(height * 0.03))))
         self.sound_enabled = sound_enabled
-        son().set_enabled(sound_enabled)
-        self.audio_settings = SettingAudio()
+        self.on_reset_audio = on_reset_audio
+        self.on_language_selected = on_language_selected
+        self.audio_settings = SettingAudio(
+            on_adjust_volume,
+            on_toggle_mute,
+            sound=son(),
+        )
         self.language_settings = SettingLanguage()
         self.preferences = general if general is not None else preferences
         self.background_index = background_index % len(
@@ -472,25 +469,21 @@ class Setting(SettingGeneralMixin, BaseView):
         elif self.active_category == 2:
             self.audio_settings.toggle_mute()
         elif self.active_category == 4:
-            self.language_settings.apply()
+            self.on_language_selected(
+                self.language_settings.selected_code()
+            )
+            son().play_choice()
 
     def _reset_defaults(self) -> None:
         if self.active_category == 0:
             self.background_index = 0
             self.preferences.reset()
         elif self.active_category == 2:
-            for sound_type in son().SOUND_TYPES:
-                son().set_volume(sound_type, son().MAX_VOLUME)
-                son().set_muted(sound_type, False)
-            audio_store().save(son())
+            self.on_reset_audio()
         elif self.active_category == 4:
-            language_store().save("en")
-            localization().set_language("en")
+            self.on_language_selected("en")
             codes = [code for code, _ in self.language_settings.languages]
             self.language_settings.selected = codes.index("en")
-            pygame.display.set_caption(
-                localization().translate("settings.title")
-            )
         else:
             return
         son().play_choice()

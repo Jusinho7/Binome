@@ -5,7 +5,6 @@ import pygame
 from ..base import font_loader
 from ..localization import localization, text_renderer
 from ..son import son
-from ...repositories.save_language import language_store
 
 
 class SettingLanguage:
@@ -63,14 +62,8 @@ class SettingLanguage:
             self.selected = self.scroll_offset + visible - 1
         son().play_scroll()
 
-    def apply(self) -> None:
-        code, _ = self.languages[self.selected]
-        language_store().save(code)
-        localization().set_language(code)
-        pygame.display.set_caption(
-            localization().translate("settings.title")
-        )
-        son().play_choice()
+    def selected_code(self) -> str:
+        return self.languages[self.selected][0]
 
     @staticmethod
     def _draw_star(

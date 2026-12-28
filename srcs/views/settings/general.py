@@ -5,7 +5,7 @@ import pygame
 
 from ..localization import localization
 from ..son import son
-from .setting_widgets import setting_widgets
+from .widgets import setting_widgets
 
 
 @dataclass

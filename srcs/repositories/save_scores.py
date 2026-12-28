@@ -3,6 +3,8 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, cast
 from functools import lru_cache
 
+from .user_data import existing_data_file
+
 
 class ScoreRepository:
     def _score_sort_key(
@@ -22,8 +24,9 @@ class ScoreRepository:
         filename: str,
         limit: int = 10,
     ) -> list[tuple[str, str]]:
+        path = existing_data_file(filename)
         try:
-            with open(filename, "r", encoding="utf-8") as file:
+            with path.open("r", encoding="utf-8") as file:
                 data: Any = json.load(file)
         except (OSError, json.JSONDecodeError):
             return []

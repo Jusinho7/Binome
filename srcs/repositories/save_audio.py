@@ -1,13 +1,13 @@
 import json
 from functools import lru_cache
-from pathlib import Path
 
 from ..views.son import Son, son
+from .user_data import existing_data_file, user_data_file
 
 
 class AudioStore:
     def __init__(self) -> None:
-        self.path = Path(__file__).resolve().parents[2] / "audio.json"
+        self.path = user_data_file("audio.json")
 
     def save(self, sound: Son | None = None) -> None:
         current = sound if sound is not None else son()
@@ -18,27 +18,29 @@ class AudioStore:
             }
             for sound_type in current.SOUND_TYPES
         }
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(
             json.dumps({"audio": audio}, indent=2) + "\n",
             encoding="utf-8",
         )
 
     def load(self, sound: Son | None = None) -> None:
-        if not self.path.exists():
+        read_path = existing_data_file("audio.json")
+        if not read_path.exists():
             return
 
         try:
-            saved = json.loads(self.path.read_text(encoding="utf-8"))
+            saved = json.loads(read_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:
             raise ValueError(
-                f"Invalid saved audio file: {self.path}"
+                f"Invalid saved audio file: {read_path}"
             ) from error
 
         if not isinstance(saved, dict):
-            raise ValueError(f"Invalid saved audio data in {self.path}")
+            raise ValueError(f"Invalid saved audio data in {read_path}")
         audio = saved.get("audio")
         if not isinstance(audio, dict):
-            raise ValueError(f"Missing audio settings in {self.path}")
+            raise ValueError(f"Missing audio settings in {read_path}")
 
         current = sound if sound is not None else son()
         validated: dict[str, tuple[int, bool]] = {}
@@ -55,11 +57,11 @@ class AudioStore:
                 or not 1 <= volume <= current.MAX_VOLUME
             ):
                 raise ValueError(
-                    f"Invalid {sound_type} volume in {self.path}"
+                    f"Invalid {sound_type} volume in {read_path}"
                 )
             if not isinstance(muted, bool):
                 raise ValueError(
-                    f"Invalid {sound_type} mute setting in {self.path}"
+                    f"Invalid {sound_type} mute setting in {read_path}"
                 )
             validated[sound_type] = (volume, muted)
 

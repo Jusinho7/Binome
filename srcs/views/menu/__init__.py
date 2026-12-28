@@ -1,5 +1,4 @@
-from .about import Leaderboard
 from .home import Home
-from . import about, home
+from . import home
 
-__all__ = ["Home", "Leaderboard", "about", "home"]
+__all__ = ["Home", "home"]

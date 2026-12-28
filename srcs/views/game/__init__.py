@@ -1,23 +1,10 @@
 from .party import Party
-from .setting_other import Setting
-from . import (
-    party,
-    pause,
-    setting,
-    setting_audio,
-    setting_language,
-    setting_other,
-    setting_widgets,
-)
+from .pause import PauseMenu
+from . import party, pause
 
 __all__ = [
     "Party",
-    "Setting",
+    "PauseMenu",
     "party",
     "pause",
-    "setting",
-    "setting_audio",
-    "setting_language",
-    "setting_other",
-    "setting_widgets",
 ]

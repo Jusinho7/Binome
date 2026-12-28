@@ -1,10 +1,7 @@
 import pygame
 from mazegenerator import MazeGenerator
 
-from ..menu.about import Leaderboard
-from ..son import son
-from .pause import PauseMenu
-from .setting_other import Setting
+from ..theme import BACKGROUND_PRESETS
 
 
 class Party:
@@ -13,18 +10,12 @@ class Party:
     SIDE_PADDING_PX = round(SIDE_PADDING_CM * DISPLAY_DPI / 2.54)
 
     def __init__(self, gen: MazeGenerator, cell_size: int = 32,
-                 margin: int = 20,
-                 highscore_filename: str = "highscores.json") -> None:
+                 margin: int = 20) -> None:
         pygame.init()
         self.gen = gen
         self.cell = cell_size
         self.margin = margin
-        self.highscore_filename = highscore_filename
-        self.sound_enabled = True
         self.background_index = 0
-        self.score = 0
-        self.level = 1
-        self.elapsed_ms = 0
         self.width = len(gen.maze[0])
         self.height = len(gen.maze)
         self.screen = pygame.display.set_mode((
@@ -32,7 +23,6 @@ class Party:
             self.height * cell_size + 2 * margin,
         ))
         pygame.display.set_caption("Pac-Man")
-        self.clock = pygame.time.Clock()
 
     def _rect(self, x: int, y: int) -> pygame.Rect:
         return pygame.Rect(
@@ -45,7 +35,7 @@ class Party:
 
     def draw(self) -> None:
         _, background, wall, forty_two = (
-            Setting.BACKGROUND_PRESETS[self.background_index]
+            BACKGROUND_PRESETS[self.background_index]
         )
         self.screen.fill(background)
         maze = self.gen.maze
@@ -76,55 +66,3 @@ class Party:
                                      r.topleft, r.bottomleft, 3)
 
         pygame.display.flip()
-
-    def pause_menu(self) -> str:
-        self.draw()
-        return PauseMenu(
-            self.screen,
-            self.clock,
-            score=self.score,
-            level=self.level,
-            elapsed_seconds=self.elapsed_ms // 1000,
-        ).run()
-
-    def _pause(self) -> str:
-        while True:
-            action = self.pause_menu()
-            if action == "leaderboard":
-                Leaderboard(
-                    size=self.get_size(),
-                    screen=self.screen,
-                    filename=self.highscore_filename,
-                ).run()
-            elif action == "setting":
-                settings = Setting(
-                    size=self.get_size(),
-                    screen=self.screen,
-                    sound_enabled=self.sound_enabled,
-                    background_index=self.background_index,
-                ).run()
-                pygame.display.set_caption("Pac-Man")
-                if settings is None:
-                    return "quit"
-                self.sound_enabled, self.background_index = settings
-            else:
-                son().stop()
-                return action
-
-    def run(self) -> str:
-        pygame.mouse.set_visible(False)
-        running = True
-        self.elapsed_ms = 0
-        while running:
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    running = False
-                elif event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_ESCAPE:
-                        if self._pause() == "quit":
-                            running = False
-                    elif event.key == pygame.K_r:
-                        self.gen.generate()
-            self.draw()
-            self.elapsed_ms += self.clock.tick(30)
-        return "menu"

@@ -3,7 +3,6 @@ import pygame
 from ..base import BaseView
 from ..localization import localization, text_renderer
 from ..son import son
-from ...repositories.scores import score_repository
 
 
 class Home(BaseView):
@@ -13,7 +12,7 @@ class Home(BaseView):
         self,
         size: tuple[int, int] = (800, 600),
         screen: pygame.Surface | None = None,
-        highscore_filename: str = "highscores.json",
+        top_scores: list[tuple[str, str]] | None = None,
     ) -> None:
         super().__init__(size=size, screen=screen)
         self.background = self._load_background("home_background.png")
@@ -31,10 +30,7 @@ class Home(BaseView):
             "settings",
             "quit",
         )
-        self.top_scores = score_repository().load_scores(
-            highscore_filename,
-            limit=4,
-        )
+        self.top_scores = top_scores or []
         self.index = 0
 
     def draw(self) -> None:
@@ -272,7 +268,6 @@ class Home(BaseView):
         while running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    self._stop()
                     return "quit"
                 if event.type == pygame.KEYDOWN:
                     if event.key in (pygame.K_UP, pygame.K_w):
@@ -283,19 +278,11 @@ class Home(BaseView):
                         son().play_scroll()
                     elif event.key == pygame.K_RETURN:
                         son().play_choice()
-                        choice = self.options[self.index].lower()
-                        if choice == "quit":
-                            self._stop()
-                        return choice
+                        return self.options[self.index].lower()
             self.draw()
             son().update()
             self.clock.tick(30)
-        self._stop()
         return ""
-
-    def _stop(self) -> None:
-        son().stop()
-        pygame.quit()
 
     @classmethod
     def main(cls) -> None:

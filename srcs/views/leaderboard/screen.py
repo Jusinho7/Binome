@@ -3,7 +3,6 @@ import pygame
 from ..base import BaseView
 from ..localization import localization, text_renderer
 from ..son import son
-from ...repositories.scores import score_repository
 
 
 class Leaderboard(BaseView):
@@ -14,7 +13,7 @@ class Leaderboard(BaseView):
         size: tuple[int, int] = (800, 600),
         screen: pygame.Surface | None = None,
         sreen: pygame.Surface | None = None,
-        filename: str = "highscores.json",
+        scores: list[tuple[str, str]] | None = None,
     ) -> None:
         super().__init__(
             size=size,
@@ -31,8 +30,7 @@ class Leaderboard(BaseView):
         self.font = self._font(min(25, max(15, int(height * 0.05))))
         self.score_font = self._font(min(25, max(18, int(height * 0.055))))
         self.small_font = self._font(min(20, max(16, int(height * 0.028))))
-        self.filename = filename
-        self.scores = score_repository().load_scores(self.filename)
+        self.scores = scores or []
         self.scroll = 0
 
     def _layout(self) -> tuple[pygame.Rect, list[pygame.Rect], int]:

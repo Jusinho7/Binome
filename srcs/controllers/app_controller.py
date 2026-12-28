@@ -1,18 +1,25 @@
+import pygame
 from mazegenerator import MazeGenerator
 
-from .game import Party
 from ..repositories.save_audio import audio_store
 from ..repositories.save_language import language_store
-from .menu.home import Home
-from .menu.about import Leaderboard
-from .game import Setting
-from .son import son
+from ..repositories.save_scores import score_repository
+from ..views.game.party import Party
+from ..views.leaderboard.screen import Leaderboard
+from ..views.menu.home import Home
+from ..views.son import son
+from .game_controller import GameController
+from .settings_controller import SettingsController
 
 
-class Display:
-    def __init__(self, gen: MazeGenerator, cell_size: int = 32,
-                 margin: int = 20,
-                 highscore_filename: str = "highscores.json") -> None:
+class AppController:
+    def __init__(
+        self,
+        gen: MazeGenerator,
+        cell_size: int = 32,
+        margin: int = 20,
+        highscore_filename: str = "highscores.json",
+    ) -> None:
         self.gen = gen
         self.cell_size = cell_size
         self.margin = margin
@@ -26,29 +33,40 @@ class Display:
             self.gen,
             cell_size=self.cell_size,
             margin=self.margin,
-            highscore_filename=self.highscore_filename,
         )
-        party.sound_enabled = self.sound_enabled
+
         while True:
             son().set_enabled(self.sound_enabled)
+            top_scores = score_repository().load_scores(
+                self.highscore_filename,
+                limit=4,
+            )
             choice = Home(
                 size=party.get_size(),
                 screen=party.screen,
-                highscore_filename=self.highscore_filename,
+                top_scores=top_scores,
             ).run()
 
             if choice == "play":
                 son().stop()
-                party.run()
-                self.sound_enabled = party.sound_enabled
+                game = GameController(
+                    party,
+                    self.highscore_filename,
+                    self.sound_enabled,
+                )
+                game.run()
+                self.sound_enabled = game.sound_enabled
             elif choice == "leaderboard":
+                scores = score_repository().load_scores(
+                    self.highscore_filename
+                )
                 Leaderboard(
                     size=party.get_size(),
                     screen=party.screen,
-                    filename=self.highscore_filename,
+                    scores=scores,
                 ).run()
             elif choice == "setting":
-                settings = Setting(
+                settings = SettingsController(
                     size=party.get_size(),
                     screen=party.screen,
                     sound_enabled=self.sound_enabled,
@@ -60,3 +78,5 @@ class Display:
             else:
                 son().stop()
                 break
+
+        pygame.quit()

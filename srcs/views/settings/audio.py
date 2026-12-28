@@ -1,14 +1,22 @@
+from collections.abc import Callable
+
 import pygame
 
 from ..base import font_loader
 from ..localization import localization, text_renderer
 from ..son import Son, son
-from ...repositories.save_audio import audio_store
 
 
 class SettingAudio:
-    def __init__(self, sound: Son = son()) -> None:
-        self.sound = sound
+    def __init__(
+        self,
+        on_adjust_volume: Callable[[str, int], bool],
+        on_toggle_mute: Callable[[str], None],
+        sound: Son | None = None,
+    ) -> None:
+        self.sound = sound if sound is not None else son()
+        self.on_adjust_volume = on_adjust_volume
+        self.on_toggle_mute = on_toggle_mute
         self.selected = 0
 
     def select(self, direction: int) -> None:
@@ -19,17 +27,12 @@ class SettingAudio:
 
     def adjust_volume(self, direction: int) -> None:
         sound_type = self.sound.SOUND_TYPES[self.selected]
-        current = self.sound.volume(sound_type)
-        updated = max(1, min(self.sound.MAX_VOLUME, current + direction))
-        if updated != current:
-            self.sound.set_volume(sound_type, updated)
-            audio_store().save(self.sound)
+        if self.on_adjust_volume(sound_type, direction):
             self.sound.play_choice()
 
     def toggle_mute(self) -> None:
         sound_type = self.sound.SOUND_TYPES[self.selected]
-        self.sound.toggle_mute(sound_type)
-        audio_store().save(self.sound)
+        self.on_toggle_mute(sound_type)
         self.sound.play_choice()
 
     def _rows(self, panel: pygame.Rect) -> list[pygame.Rect]:
@@ -272,8 +275,10 @@ class SettingAudio:
                 current = self.sound.volume(sound_type)
                 updated = max(1, min(self.sound.MAX_VOLUME, level))
                 if updated != current:
-                    self.sound.set_volume(sound_type, updated)
-                    audio_store().save(self.sound)
-                    self.sound.play_choice()
+                    if self.on_adjust_volume(
+                        sound_type,
+                        updated - current,
+                    ):
+                        self.sound.play_choice()
             return True
         return False
