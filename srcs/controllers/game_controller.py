@@ -22,7 +22,8 @@ class GameController:
         self.score = 0
         self.level = 1
         self.elapsed_ms = 0
-        self.player_x, self.player_y = party.gen.maze_entry
+        self.player_y = party.height // 2
+        self.player_x = party.width // 2
 
     def run(self) -> str:
         pygame.mouse.set_visible(False)
