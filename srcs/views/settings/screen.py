@@ -83,7 +83,7 @@ class Setting(SettingGeneralMixin, BaseView):
             sound=son(),
         )
         self.language_settings = SettingLanguage()
-        self.preferences = general if general is not None else preferences
+        self.preferences = general if general is not None else preferences()
         self.background_index = background_index % len(
             self.BACKGROUND_PRESETS
         )

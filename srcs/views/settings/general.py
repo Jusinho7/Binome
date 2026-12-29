@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from typing import NamedTuple
+from functools import lru_cache
 
 import pygame
 
@@ -22,7 +23,9 @@ class GeneralPreferences:
         self.autosave = True
 
 
-preferences = GeneralPreferences()
+@lru_cache(maxsize=1)
+def preferences() -> GeneralPreferences:
+    return GeneralPreferences()
 
 
 class Layout(NamedTuple):

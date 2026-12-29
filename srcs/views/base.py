@@ -1,5 +1,5 @@
 from pathlib import Path
-
+from functools import lru_cache
 import pygame
 
 
@@ -15,7 +15,9 @@ class FontLoader:
         return pygame.font.Font(str(self.path), size)
 
 
-font_loader = FontLoader()
+@lru_cache(maxsize=1)
+def font_loader() -> FontLoader:
+    return FontLoader()
 
 
 class BaseView:
@@ -46,7 +48,7 @@ class BaseView:
         self.clock = pygame.time.Clock()
 
     def _font(self, size: int) -> pygame.font.Font:
-        return font_loader.load(size)
+        return font_loader().load(size)
 
     def _load_background(self, filename: str) -> pygame.Surface:
         asset_path = (

@@ -35,7 +35,7 @@ class PauseMenu:
 
     def _font(self, size: int) -> pygame.font.Font:
         if size not in self._fonts:
-            self._fonts[size] = font_loader.load(size)
+            self._fonts[size] = font_loader().load(size)
         return self._fonts[size]
 
     def _load_panel_background(

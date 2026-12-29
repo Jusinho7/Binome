@@ -214,7 +214,7 @@ class SettingAudio:
             )
 
         help_size = max(10, small_font.get_height() - 8)
-        help_font = font_loader.load(help_size)
+        help_font = font_loader().load(help_size)
         help_text = text_renderer().render(
             help_font,
             localization().translate("audio.help"),
@@ -223,7 +223,7 @@ class SettingAudio:
         help_width = panel.width - 28
         while help_text.get_width() > help_width and help_size > 10:
             help_size -= 1
-            help_font = font_loader.load(help_size)
+            help_font = font_loader().load(help_size)
             help_text = text_renderer().render(
                 help_font,
                 localization().translate("audio.help"),

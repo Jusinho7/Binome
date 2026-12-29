@@ -140,7 +140,7 @@ class TextRenderer:
         character: str,
     ) -> pygame.font.Font:
         size = orbitron_font.get_height()
-        orbitron_path = str(font_loader.path)
+        orbitron_path = str(font_loader().path)
         if self._font_has_glyph(orbitron_path, size, character):
             return orbitron_font
 

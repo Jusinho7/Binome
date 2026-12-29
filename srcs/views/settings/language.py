@@ -353,7 +353,7 @@ class SettingLanguage:
                 name_surface.get_width() > name_width
                 and name_font.get_height() > 12
             ):
-                name_font = font_loader.load(name_font.get_height() - 1)
+                name_font = font_loader().load(name_font.get_height() - 1)
                 name_surface = text_renderer().render(
                     name_font, name, text_color
                 )
