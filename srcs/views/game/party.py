@@ -33,7 +33,8 @@ class Party:
     def get_size(self) -> tuple[int, int]:
         return self.screen.get_size()
 
-    def draw(self) -> None:
+    def draw(self, player_x: int | None = None,
+             player_y: int | None = None) -> None:
         _, background, wall, forty_two = (
             BACKGROUND_PRESETS[self.background_index]
         )
@@ -65,4 +66,16 @@ class Party:
                     pygame.draw.line(self.screen, wall,
                                      r.topleft, r.bottomleft, 3)
 
+        if player_x is not None and player_y is not None:
+            self.draw_player(player_x, player_y)
+
         pygame.display.flip()
+
+    def draw_player(self, x: int, y: int) -> None:
+        rect = self._rect(x, y)
+        pygame.draw.circle(
+            self.screen,
+            (255, 255, 0),
+            rect.center,
+            self.cell // 3,
+        )

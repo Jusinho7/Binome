@@ -22,10 +22,18 @@ class GameController:
         self.score = 0
         self.level = 1
         self.elapsed_ms = 0
+        self.player_x, self.player_y = party.gen.maze_entry
 
     def run(self) -> str:
         pygame.mouse.set_visible(False)
+        move_interval = 80
+        move_timer = 0
+
         while True:
+            dt = self.clock.tick(30)
+            self.elapsed_ms += dt
+            move_timer -= dt
+
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return "menu"
@@ -36,9 +44,21 @@ class GameController:
                         return "menu"
                 elif event.key == pygame.K_r:
                     self.party.gen.generate()
+                    self.player_x, self.player_y = self.party.gen.maze_entry
 
-            self.party.draw()
-            self.elapsed_ms += self.clock.tick(30)
+            keys = pygame.key.get_pressed()
+            if move_timer <= 0:
+                if keys[pygame.K_UP]:
+                    self._move_player(0, -1, 1)
+                elif keys[pygame.K_RIGHT]:
+                    self._move_player(1, 0, 2)
+                elif keys[pygame.K_DOWN]:
+                    self._move_player(0, 1, 4)
+                elif keys[pygame.K_LEFT]:
+                    self._move_player(-1, 0, 8)
+                move_timer = move_interval
+
+            self.party.draw(self.player_x, self.player_y)
 
     def _pause(self) -> str:
         while True:
@@ -76,3 +96,12 @@ class GameController:
             screen=self.party.screen,
             scores=scores,
         ).run()
+
+    def _move_player(self, dx: int, dy: int, wall_bit: int) -> None:
+        maze = self.party.gen.maze
+        x, y = self.player_x, self.player_y
+        if maze[y][x] & wall_bit:
+            return
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < self.party.width and 0 <= ny < self.party.height:
+            self.player_x, self.player_y = nx, ny
