@@ -41,11 +41,13 @@ class GameController:
                 if event.type != pygame.KEYDOWN:
                     continue
                 if event.key == pygame.K_ESCAPE:
-                    if self._pause() != "resume":
+                    action = self._pause()
+                    if action == "restart":
+                        self._restart()
+                    elif action != "resume":
                         return "menu"
                 elif event.key == pygame.K_r:
-                    self.party.gen.generate()
-                    self.player_x, self.player_y = self.party.gen.maze_entry
+                    self._restart()
 
             keys = pygame.key.get_pressed()
             if move_timer <= 0:
@@ -60,6 +62,14 @@ class GameController:
                 move_timer = move_interval
 
             self.party.draw(self.player_x, self.player_y)
+
+    def _restart(self) -> None:
+        self.party.gen.generate()
+        self.score = 0
+        self.level = 1
+        self.elapsed_ms = 0
+        self.player_x = self.party.width // 2
+        self.player_y = self.party.height // 2
 
     def _pause(self) -> str:
         while True:
@@ -86,6 +96,8 @@ class GameController:
                 pygame.mouse.set_visible(False)
             elif action == "resume":
                 return "resume"
+            elif action == "restart":
+                return "restart"
             else:
                 son().stop()
                 return "quit"

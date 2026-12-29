@@ -8,8 +8,8 @@ from ..son import son
 
 
 class PauseMenu:
-    OPTIONS = ("resume", "leaderboard", "settings", "quit")
-    ACTIONS = ("resume", "leaderboard", "setting", "quit")
+    OPTIONS = ("resume", "restart", "leaderboard", "settings", "quit")
+    ACTIONS = ("resume", "restart", "leaderboard", "setting", "quit")
     GOLD = (255, 202, 92)
     ORANGE = (255, 91, 38)
     TEXT = (235, 230, 220)
@@ -249,8 +249,8 @@ class PauseMenu:
             ),
         )
         button_width = round(panel.width * 0.78)
-        button_height = max(24, round(panel.height * 0.066))
-        button_gap = max(5, round(panel.height * 0.018))
+        button_height = max(24, round(panel.height * 0.055))
+        button_gap = max(5, round(panel.height * 0.012))
         button_left = panel.centerx - button_width // 2
         buttons_top = panel.top + round(panel.height * 0.28)
         for index, option in enumerate(self.OPTIONS):

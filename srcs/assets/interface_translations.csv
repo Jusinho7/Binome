@@ -14,6 +14,7 @@ leaderboard.title,Leaderboard,Classement,排行榜,لوحة المتصدرين,C
 leaderboard.footer,UP/DOWN: scroll | ESC: return,HAUT/BAS : défiler | ÉCHAP : retour,上下：滚动 | ESC：返回,أعلى/أسفل: تمرير | ESC: رجوع,ARRIBA/ABAJO: desplazar | ESC: volver,CIMA/BAIXO: rolar | ESC: voltar,上下: スクロール | ESC: 戻る,OBEN/UNTEN: scrollen | ESC: zurück,SU/GIÙ: scorri | ESC: indietro,ВВЕРХ/ВНИЗ: прокрутка | ESC: назад,CIMA/BAIXO: rolar | ESC: voltar,MIHAKATRA/MIDINA: horonana | ESC: miverina,GÓRA/DÓŁ: przewiń | ESC: wróć,YUKARI/AŞAĞI: kaydır | ESC: geri,위/아래: 스크롤 | ESC: 돌아가기
 pause.title,PAUSE,PAUSE,暂停,إيقاف مؤقت,PAUSA,PAUSA,一時停止,PAUSE,PAUSA,ПАУЗА,PAUSA,MIATO,PAUZA,DURAKLAT,일시 정지
 pause.resume,Resume,Reprendre,继续,متابعة,Continuar,Continuar,再開,Fortsetzen,Riprendi,Продолжить,Continuar,Tohizo,Kontynuuj,Devam et,계속
+pause.restart,Restart,Recommencer,重新开始,إعادة التشغيل,Reiniciar,Reiniciar,再開,Neu starten,Ricomincia,Перезапустить,Reiniciar,Averina indray,Uruchom ponownie,Yeniden başlat,다시 시작
 pause.leaderboard,Leaderboard,Classement,排行榜,لوحة المتصدرين,Clasificación,Classificação,ランキング,Rangliste,Classifica,Таблица лидеров,Classificação,Filaharan'ny isa,Ranking,Sıralama,리더보드
 pause.settings,Settings,Paramètres,设置,الإعدادات,Ajustes,Definições,設定,Einstellungen,Impostazioni,Настройки,Configurações,Fikirana,Ustawienia,Ayarlar,설정
 pause.quit,Quit,Quitter,退出,خروج,Salir,Sair,終了,Beenden,Esci,Выход,Sair,ออก,Wyjdź,Çıkış,종료
