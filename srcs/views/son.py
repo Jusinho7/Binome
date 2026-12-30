@@ -131,7 +131,7 @@ class Son:
         sample_rate = 44100
         audio = BytesIO()
         with wave.open(audio, "wb") as wav:
-            wav.setnchannels(1)
+            wav.setnchannels(2)
             wav.setsampwidth(2)
             wav.setframerate(sample_rate)
             for frequency, duration in notes:
