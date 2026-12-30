@@ -1,0 +1,16 @@
+{
+  "audio": {
+    "music": {
+      "volume": 5,
+      "muted": false
+    },
+    "scroll": {
+      "volume": 5,
+      "muted": false
+    },
+    "choice": {
+      "volume": 5,
+      "muted": false
+    }
+  }
+}

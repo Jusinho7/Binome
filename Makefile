@@ -1,57 +1,43 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: srasolov <srasolov@student.42antananari    +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2026/03/12 09:24:52 by srasolov          #+#    #+#              #
-#    Updated: 2026/03/17 10:26:49 by srasolov         ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
+NAME     := pac-man.py
+CONFIG   := config.json
 
-NAME = push_swap
+FONT_DIR := $(HOME)/.local/share/fonts
+FONT_URL := https://github.com/notofonts/noto-cjk/raw/main/Sans/OTC
+FONTS    := $(FONT_DIR)/NotoSansCJK-Regular.ttc $(FONT_DIR)/NotoSansCJK-Bold.ttc
 
-CC = cc
-CFLAGS = -Wall -Wextra -Werror
+.PHONY: install fonts run debug clean lint lint-strict
 
-SRCS =  main.c \
-        checker.c \
-        check_files.c \
-        ft_split.c \
-        push.c \
-        swap.c \
-        rotate.c \
-        reverse.c \
-        utils.c \
-        ft_printf.c \
-        ft_putchar.c \
-        ft_putstr.c \
-        ft_putnbr.c \
-        ft_puthex.c \
-        ft_putptr.c \
-        ft_putunsigned.c\
-        ft_strcmp.c \
-        check_flag.c \
-        sort.c \
-        sort_simple.c 
+install: fonts
+	uv sync
 
-OBJS = $(SRCS:.c=.o)
+fonts: $(FONTS)
 
-all: $(NAME)
+$(FONT_DIR)/%.ttc:
+	@echo "Installing font $*..."
+	@mkdir -p $(FONT_DIR)
+	@wget -q -O $@.tmp $(FONT_URL)/$*.ttc
+	@mv $@.tmp $@
+	@fc-cache -f $(FONT_DIR)
+	@echo "Font $* installed."
 
-$(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $(OBJS) -o $(NAME)
+run: fonts
+	uv run python3 $(NAME) $(CONFIG)
 
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+debug: fonts
+	uv run python3 -m pdb $(NAME) $(CONFIG)
 
 clean:
-	rm -f $(OBJS)
+	@rm -rf __pycache__ .mypy_cache .pytest_cache
+	@find . -type d -name "__pycache__" -exec rm -rf {} +
+	@find . -type f -name "*.pyc" -delete
 
-fclean: clean
-	rm -f $(NAME)
+lint:
+	uv run flake8 . --exclude=.venv,mazegenerator
+	uv run mypy . --exclude='(\.venv|mazegenerator)' \
+		--warn-return-any --warn-unused-ignores \
+		--ignore-missing-imports --disallow-untyped-defs \
+		--check-untyped-defs
 
-re: fclean all
-
-.PHONY: all clean fclean re
+lint-strict:
+	uv run flake8 . --exclude=.venv,mazegenerator
+	uv run mypy . --strict --exclude='(\.venv|mazegenerator)'
